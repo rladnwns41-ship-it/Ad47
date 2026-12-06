@@ -11,7 +11,7 @@
 </head>
 <body>
 <form id="login" class="login-wrap"><div class="login">
-  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l3-6 3 6M8 13h4M16 9v6"/></svg></span><b>광고 관리자</b></div>
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="13" r="2.3"/><path d="M10.3 10.7v5.3"/><circle cx="15.2" cy="13" r="2.3"/><path d="M17.5 8v8"/></svg></span><b>광고 관리자</b></div>
   <h1>다시 오신 걸 환영해요</h1>
   <p class="sub">관리자 계정으로 로그인하세요.</p>
   <label>이메일<input id="email" type="email" required autocomplete="username" placeholder="you@example.com"></label>
@@ -21,7 +21,7 @@
 </div></form>
 <div id="app" hidden>
   <header class="top">
-    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l3-6 3 6M8 13h4M16 9v6"/></svg></span><b>광고 관리자</b></div>
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="13" r="2.3"/><path d="M10.3 10.7v5.3"/><circle cx="15.2" cy="13" r="2.3"/><path d="M17.5 8v8"/></svg></span><b>광고 관리자</b></div>
     <nav class="seg"><button id="tabAds" class="tab on">광고</button><button id="tabReports" class="tab">신고 검토 <b id="count" class="badge">0</b></button></nav>
     <button id="logout" class="ghost">로그아웃</button>
   </header>
@@ -35,21 +35,20 @@
     <form id="form" class="panel editor">
       <div class="phead"><h2 id="formTitle">새 광고</h2><label class="switch"><input name="active" type="checkbox" checked><span></span>게시 중</label></div>
       <div class="sec"><h3>형식</h3>
-        <fieldset><div class="fmts"><label class="fmt"><input type="radio" name="type" value="banner" checked><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="40" height="24" rx="4"/><path d="M10 23l9-9 7 7 4-4 8 6"/></svg><span>이미지</span></label><label class="fmt"><input type="radio" name="type" value="card"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="32" height="28" rx="4"/><path d="M8 17h32M13 22h14M13 26h22"/></svg><span>카드</span></label><label class="fmt"><input type="radio" name="type" value="overlay"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="40" height="24" rx="4"/><path d="M10 18h14M10 23h9M31 21h7"/></svg><span>오버레이</span></label><label class="fmt"><input type="radio" name="type" value="bar"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="44" height="14" rx="4"/><rect x="6" y="13" width="6" height="6"/><path d="M16 16h14M36 16h6"/></svg><span>가로 바</span></label><label class="fmt"><input type="radio" name="type" value="strip"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="40" height="24" rx="3" stroke-dasharray="3 3"/><rect x="2" y="21" width="44" height="9" rx="1" fill="currentColor" stroke="none"/></svg><span>띠 배너</span></label></div></fieldset>
+        <fieldset><div class="fmts"><label class="fmt"><input type="radio" name="type" value="banner" checked><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span>이미지</span></label><label class="fmt"><input type="radio" name="type" value="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></svg><span>카드</span></label><label class="fmt"><input type="radio" name="type" value="overlay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span>오버레이</span></label><label class="fmt"><input type="radio" name="type" value="bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M6 12h.01M10 12h8"/></svg><span>가로 바</span></label><label class="fmt"><input type="radio" name="type" value="strip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 15h18" /><path d="M3 15h18v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/></svg><span>띠 배너</span></label></div></fieldset>
       </div>
       <div class="sec"><h3>내용</h3>
         <label>제목<input name="title" required maxlength="100" placeholder="예: 겨울 신상 최대 40% 할인"></label>
         <label><span>설명 <small>카드 · 오버레이 · 가로 바</small></span><input name="desc" maxlength="150" placeholder="한 줄 설명"></label>
-        <div class="two"><label>버튼 문구<input name="cta" maxlength="20" placeholder="보러가기"></label><label>테마<select name="theme"><option value="light">라이트</option><option value="dark">다크</option></select></label></div>
+        <div class="two"><label>버튼 문구<input name="cta" maxlength="20" placeholder="보러가기"></label><div class="lab"><span>테마</span><select name="theme"><option value="light">라이트</option><option value="dark">다크</option></select></div></div>
         <label>이미지 주소<input name="image" type="url" required maxlength="1000" placeholder="https://…/image.jpg"></label>
         <label>클릭 시 이동 주소<input name="link" type="url" required maxlength="1000" placeholder="https://…"></label>
       </div>
       <div class="sec"><h3>크기 · 위치</h3>
         <div class="two">
-          <label>비율<input name="ratio" list="ratios" value="16:9" required maxlength="20" pattern="\s*\d+(\.\d+)?\s*[:\/]\s*\d+(\.\d+)?\s*"></label>
+          <div class="lab"><span>비율</span><input name="ratio" value="16:9" required maxlength="20" pattern="\s*\d+(\.\d+)?\s*[:\/]\s*\d+(\.\d+)?\s*"></div>
           <label>너비 (px)<input name="w" type="number" min="80" max="1200" value="320" required></label>
         </div>
-        <datalist id="ratios"><option>16:9</option><option>4:3</option><option>1:1</option><option>3:4</option><option>9:16</option><option>6:1</option><option>728:90</option><option>320:50</option><option>320:100</option></datalist>
         <label class="range">가로 위치 <output id="ox"></output><input name="x" type="range" min="0" max="100" value="100"></label>
         <label class="range">세로 위치 <output id="oy"></output><input name="y" type="range" min="0" max="100" value="100"></label>
         <p class="hint">띠 배너는 세로 50% 미만이면 위쪽, 이상이면 아래쪽에 붙어요.</p>
