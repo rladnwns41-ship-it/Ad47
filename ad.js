@@ -223,7 +223,7 @@
       list.forEach(send);
     }
 
-    function openReport(root, ad, box) {
+    function openReport(root, ad, box, done) {
       var back = el('div', 'back'), dlg = el('div', 'dlg'), badge = el('div', 'badge'), ta = el('textarea'), row = el('div', 'row');
       var no = el('button', 'no', '취소'), yes = el('button', 'yes', '신고하기');
       dlg.setAttribute('role', 'dialog'); ta.maxLength = 500; ta.placeholder = '신고 사유를 입력하세요 (2자 이상)';
@@ -233,7 +233,7 @@
       no.onclick = function () { back.remove(); };
       yes.onclick = function () {
         save(HIDE, load(HIDE).concat(ad.$id).slice(-500)); // 신고한 사람에게만 즉시 블라인드
-        box.remove();
+        box.remove(); if (done) done();
         send({ id: newId(), data: {
           adId: ad.$id, adTitle: String(ad.title || '').slice(0, 100), reason: ta.value.trim().slice(0, 500),
           page: (location.origin + location.pathname).slice(0, 500), status: 'pending'
@@ -252,21 +252,53 @@
       back.appendChild(dlg); root.appendChild(back); ta.focus();
     }
 
+    var ROTATE_MS = 8000; // 같은 형식 광고가 다음 광고로 넘어가는 간격(ms)
+    function shuffle(a) {
+      a = a.slice();
+      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    // 형식이 서로 다른 광고 최대 2종을 무작위로 고르고, 각 형식 안의 광고는 섞어서 차례로 돌려 보여줌
+    function pickSlots(ads) {
+      var by = {};
+      ads.forEach(function (a) { var t = typeOf(a); (by[t] = by[t] || []).push(a); });
+      return shuffle(Object.keys(by)).slice(0, 2).map(function (t) {
+        return { list: shuffle(by[t]), i: 0, ad: null, box: null, closed: false, hold: false, timer: 0 };
+      });
+    }
+
     function mount(ads) {
       if (!ads.length || !document.documentElement.attachShadow) return;
       var host = document.createElement('adsys-layer');
       host.style.cssText = 'all:initial!important;position:fixed!important;left:0!important;top:0!important;width:0!important;height:0!important;z-index:2147483647!important';
       var root = host.attachShadow({ mode: 'open' }); // Shadow DOM: 사이트 CSS와 서로 간섭 없음
       var style = el('style', '', CSS); root.appendChild(style);
-      var items = ads.map(function (ad) {
-        var box = makeBox(ad, function () { openReport(root, ad, box); }, function () { box.remove(); });
-        root.appendChild(box);
-        return { ad: ad, box: box };
-      });
-      function fit() {
-        var d = document.documentElement;
-        items.forEach(function (i) { place(i.box, i.ad, d.clientWidth || innerWidth, innerHeight); });
+      var slots = pickSlots(ads);
+      function vw() { return document.documentElement.clientWidth || innerWidth; }
+      function stop(s) { s.closed = true; clearInterval(s.timer); }
+      function show(s) { // 이 슬롯의 현재 광고를 화면에 올리고 이전 광고는 치움
+        var ad = s.list[s.i], old = s.box;
+        var box = makeBox(ad, function () { openReport(root, ad, box, function () { drop(s, ad); }); }, function () { stop(s); box.remove(); });
+        box.querySelector('img').onerror = function () { if (s.box === box) { box.remove(); drop(s, ad); } }; // 이미지가 안 뜨면 다음 광고로
+        box.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') s.hold = true; });
+        box.addEventListener('pointerleave', function () { s.hold = false; });
+        s.ad = ad; s.box = box; root.appendChild(box); place(box, ad, vw(), innerHeight);
+        if (old) old.remove();
       }
+      function drop(s, ad) { // 신고/오류로 빠진 광고를 목록에서 지우고 같은 형식의 다음 광고를 보여줌
+        s.list = s.list.filter(function (a) { return a !== ad; });
+        if (s.closed) return;
+        if (!s.list.length) { stop(s); return; }
+        s.i = s.i % s.list.length; show(s);
+      }
+      slots.forEach(function (s) {
+        show(s);
+        if (s.list.length > 1) s.timer = setInterval(function () {
+          if (s.closed || s.hold || document.hidden || root.querySelector('.back')) return; // 마우스를 올렸거나 신고 창이 열려 있으면 멈춤
+          s.i = (s.i + 1) % s.list.length; show(s);
+        }, ROTATE_MS);
+      });
+      function fit() { slots.forEach(function (s) { if (s.box) place(s.box, s.ad, vw(), innerHeight); }); }
       // 최상위 레이어(top layer) 선언: z-index 와 상관없이 사이트의 모든 요소 위에 표시
       try { host.setAttribute('popover', 'manual'); } catch (e) {}
       function raise() {
