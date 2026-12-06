@@ -154,12 +154,87 @@
     });
   }
 
+  // ---- 커스텀 드롭다운 (기본 select / datalist 대신) ----
+  var RATIOS = [['16:9', '와이드'], ['4:3', '기본'], ['1:1', '정사각'], ['3:4', '세로'], ['9:16', '세로 풀'], ['6:1', '가는 띠'], ['728:90', '리더보드'], ['320:50', '모바일 배너'], ['320:100', '모바일 큰 배너']];
+  var syncs = [], openDd = null, ddCount = 0;
+  addEventListener('pointerdown', function (e) { if (openDd && !openDd.host.contains(e.target)) openDd.close(); });
+  function dropdown(host, trigger, items, get, pick) {
+    var menu = el('ul', '', 'dd-menu'), rows = [], idx = -1, self = { host: host };
+    menu.id = 'dd' + (++ddCount); menu.setAttribute('role', 'listbox'); menu.hidden = true;
+    trigger.setAttribute('aria-controls', menu.id); trigger.setAttribute('aria-expanded', 'false');
+    function paint(scroll) {
+      var v = get();
+      rows.forEach(function (li, i) { li.setAttribute('aria-selected', String(items[i].v === v)); li.classList.toggle('act', i === idx); });
+      if (scroll && rows[idx]) rows[idx].scrollIntoView({ block: 'nearest' });
+    }
+    items.forEach(function (it, i) {
+      var li = el('li', '', 'dd-opt');
+      li.setAttribute('role', 'option'); li.appendChild(el('span', it.t));
+      if (it.s) li.appendChild(el('small', it.s));
+      li.onpointerdown = function (e) { e.preventDefault(); }; // 포커스를 트리거에 유지
+      li.onpointerenter = function () { idx = i; paint(); };
+      li.onclick = function () { pick(it.v); self.close(); };
+      rows.push(li); menu.appendChild(li);
+    });
+    host.appendChild(menu);
+    self.open = function () {
+      if (openDd && openDd !== self) openDd.close();
+      openDd = self; menu.hidden = false; host.classList.add('open'); trigger.setAttribute('aria-expanded', 'true');
+      var v = get(); idx = -1;
+      items.forEach(function (it, i) { if (it.v === v) idx = i; });
+      paint(true);
+    };
+    self.close = function () { if (openDd === self) openDd = null; menu.hidden = true; host.classList.remove('open'); trigger.setAttribute('aria-expanded', 'false'); };
+    self.toggle = function () { if (menu.hidden) self.open(); else self.close(); };
+    self.paint = function () { paint(false); };
+    trigger.addEventListener('keydown', function (e) {
+      var k = e.key, n = items.length;
+      if (k === 'ArrowDown' || k === 'ArrowUp') {
+        e.preventDefault();
+        if (menu.hidden) { self.open(); return; }
+        idx = idx < 0 ? (k === 'ArrowDown' ? 0 : n - 1) : (idx + (k === 'ArrowDown' ? 1 : -1) + n) % n;
+        paint(true);
+      } else if (k === 'Enter' && !menu.hidden && idx >= 0) {
+        e.preventDefault(); pick(items[idx].v); self.close();
+      } else if (k === 'Escape' && !menu.hidden) {
+        e.preventDefault(); self.close();
+      } else if (k === 'Tab') self.close();
+    });
+    return self;
+  }
+  function fire(node) { node.dispatchEvent(new Event('input', { bubbles: true })); }
+  function customSelect(sel, label) {
+    var host = el('div', '', 'dd'), btn = el('button', '', 'dd-btn'), txt = el('span'), dd;
+    var items = Array.prototype.map.call(sel.options, function (o) { return { v: o.value, t: o.textContent }; });
+    btn.type = 'button'; btn.setAttribute('role', 'combobox'); btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-label', label);
+    btn.appendChild(txt);
+    sel.hidden = true; sel.tabIndex = -1;
+    sel.parentNode.insertBefore(host, sel); host.appendChild(btn); host.appendChild(sel); // 진짜 select 는 숨긴 채 값 저장용으로 유지
+    dd = dropdown(host, btn, items, function () { return sel.value; }, function (v) { sel.value = v; fire(sel); });
+    btn.onclick = function () { dd.toggle(); };
+    function sync() { var o = sel.options[sel.selectedIndex]; txt.textContent = o ? o.textContent : ''; dd.paint(); }
+    syncs.push(sync); sync();
+  }
+  function comboBox(input, list, label) { // 직접 입력도 되고 목록에서 고를 수도 있는 입력칸
+    var host = el('div', '', 'dd combo'), chev = el('button', '', 'dd-chev'), dd;
+    input.parentNode.insertBefore(host, input); host.appendChild(input); host.appendChild(chev);
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'none'); input.autocomplete = 'off';
+    chev.type = 'button'; chev.tabIndex = -1; chev.setAttribute('aria-label', label + ' 목록');
+    dd = dropdown(host, input, list.map(function (r) { return { v: r[0], t: r[0], s: r[1] }; }),
+      function () { return input.value.trim(); }, function (v) { input.value = v; fire(input); });
+    chev.onpointerdown = function (e) { e.preventDefault(); };
+    chev.onclick = function () { dd.toggle(); input.focus(); };
+    input.addEventListener('click', function () { if (!host.classList.contains('open')) dd.open(); });
+    syncs.push(dd.paint);
+  }
+
   // 미리보기: 실제 사이트와 같은 계산/스타일 사용
   var host = el('div', '', 'host'); $('layer').appendChild(host);
   var root = host.attachShadow({ mode: 'open' });
   function scale() { return $('wrap').clientWidth ? Math.min($('wrap').clientWidth / size[0], 640 / size[1]) : 0.5; }
   function preview() {
     var d = data(), s;
+    syncs.forEach(function (f) { f(); });
     $('ox').textContent = d.x + '%'; $('oy').textContent = d.y + '%';
     s = scale();
     $('stage').style.width = size[0] + 'px'; $('stage').style.height = size[1] + 'px';
@@ -188,6 +263,7 @@
     };
   }
   function tab(name) {
+    if (openDd) openDd.close();
     $('ads').hidden = name !== 'ads'; $('reports').hidden = name !== 'reports';
     $('tabAds').classList.toggle('on', name === 'ads'); $('tabReports').classList.toggle('on', name === 'reports');
     if (name === 'ads') preview();
@@ -207,6 +283,8 @@
         : err.message;
     }
   };
+  customSelect(form.elements.theme, '테마');
+  comboBox(form.elements.ratio, RATIOS, '비율');
   form.oninput = preview;
   form.onsubmit = guard(async function () {
     var d = data();
