@@ -133,7 +133,11 @@
       '.dlg h2{font-size:17px;font-weight:700}.dlg p{font-size:13px;color:#64748b;line-height:1.55}' +
       'textarea{width:100%;height:96px;resize:none;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:14px;color:#0f172a;background:#f8fafc}textarea:focus{outline:2px solid #0f172a;outline-offset:-1px;border-color:transparent;background:#fff}' +
       '.row{display:flex;gap:8px}.row button{flex:1;cursor:pointer;border:0;font-size:14px;font-weight:600;height:42px;border-radius:11px}' +
-      '.row .no{background:#f1f5f9;color:#334155}.row .yes{background:#e11d48;color:#fff}.row .yes:disabled{opacity:.35;cursor:default}';
+      '.row .no{background:#f1f5f9;color:#334155}.row .yes{background:#e11d48;color:#fff}.row .yes:disabled{opacity:.35;cursor:default}' +
+      // 같은 자리 광고 교체: 부드럽게 겹쳐 바뀜
+      '@keyframes fadein{from{opacity:0}}@keyframes fadeout{to{opacity:0}}' +
+      '.box.swap{animation:fadein .6s ease!important}.box.leave{animation:fadeout .6s ease forwards!important;pointer-events:none}' +
+      '@media(prefers-reduced-motion:reduce){.box.swap,.box.leave{animation:none!important}}';
 
     var ICONS = {
       flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
@@ -258,13 +262,13 @@
       for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
       return a;
     }
-    // 형식이 서로 다른 광고 최대 2종을 무작위로 고르고, 각 형식 안의 광고는 섞어서 차례로 돌려 보여줌
+    // 같은 형식 + 같은 위치(x, y)인 광고끼리 한 묶음. 방문할 때마다 광고 1개를 무작위로 뽑아
+    // 그 광고의 묶음만 화면에 올리고, 묶음 안에서는 번갈아 보여줌 (화면에는 항상 광고 하나)
+    function groupKey(a) { return typeOf(a) + '|' + Math.round(clamp(a.x, 0, 100)) + '|' + Math.round(clamp(a.y, 0, 100)); }
     function pickSlots(ads) {
-      var by = {};
-      ads.forEach(function (a) { var t = typeOf(a); (by[t] = by[t] || []).push(a); });
-      return shuffle(Object.keys(by)).slice(0, 2).map(function (t) {
-        return { list: shuffle(by[t]), i: 0, ad: null, box: null, closed: false, hold: false, timer: 0 };
-      });
+      if (!ads.length) return [];
+      var key = groupKey(ads[Math.floor(Math.random() * ads.length)]);
+      return [{ list: shuffle(ads.filter(function (a) { return groupKey(a) === key; })), i: 0, ad: null, box: null, closed: false, hold: false, timer: 0 }];
     }
 
     function mount(ads) {
@@ -282,8 +286,12 @@
         box.querySelector('img').onerror = function () { if (s.box === box) { box.remove(); drop(s, ad); } }; // 이미지가 안 뜨면 다음 광고로
         box.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') s.hold = true; });
         box.addEventListener('pointerleave', function () { s.hold = false; });
+        s.hold = false;
+        var swap = !!(old && old.isConnected);
+        if (swap) box.classList.add('swap'); // 새 광고는 서서히 나타나고
         s.ad = ad; s.box = box; root.appendChild(box); place(box, ad, vw(), innerHeight);
-        if (old) old.remove();
+        if (swap) { old.classList.add('leave'); setTimeout(function () { old.remove(); }, 650); } // 이전 광고는 서서히 사라짐
+        else if (old) old.remove();
       }
       function drop(s, ad) { // 신고/오류로 빠진 광고를 목록에서 지우고 같은 형식의 다음 광고를 보여줌
         s.list = s.list.filter(function (a) { return a !== ad; });
