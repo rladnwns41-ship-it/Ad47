@@ -105,17 +105,27 @@
       if (f.type === 'checkbox') f.checked = !!ad[k]; else f.value = ad[k];
     });
     $('formTitle').textContent = ad ? '광고 수정' : '새 광고';
+    Array.prototype.forEach.call($('list').children, function (li, i) { li.classList.toggle('sel', !!ad && ads[i] === ad); });
     preview();
   }
+  var TYPE_NAME = { banner: '이미지', card: '카드', overlay: '오버레이', bar: '가로 바', strip: '띠 배너' };
   function drawList() {
     var list = $('list'); list.textContent = '';
-    if (!ads.length) list.appendChild(el('li', '등록된 광고가 없습니다.'));
+    if (!ads.length) list.appendChild(el('li', '아직 등록된 광고가 없어요.', 'empty'));
     ads.forEach(function (ad) {
-      var li = el('li'), box = el('div');
-      var name = el('span'); name.appendChild(el('i', '', ad.active ? 'dot on' : 'dot')); name.appendChild(document.createTextNode(ad.title || '(제목 없음)')); li.appendChild(name);
-      box.appendChild(button('수정', function () { fill(ad); }));
-      box.appendChild(button('삭제', async function () { if (confirm('이 광고를 삭제할까요?')) { await removeAd(ad.$id); await refresh(); fill(); } }, 'danger'));
-      li.appendChild(box); list.appendChild(li);
+      var li = el('li', '', ad.$id === editing ? 'sel' : ''), img = el('img', '', 'thumbs'), txt = el('div', '', 'li-txt'), sub = el('span');
+      img.alt = ''; img.referrerPolicy = 'no-referrer';
+      if (A.safeUrl(ad.image)) img.src = A.safeUrl(ad.image);
+      img.onerror = function () { img.removeAttribute('src'); };
+      txt.appendChild(el('b', ad.title || '(제목 없음)'));
+      sub.appendChild(el('i', '', ad.active ? 'dot on' : 'dot'));
+      sub.appendChild(document.createTextNode((ad.active ? '게시 중' : '중지') + ' · ' + (TYPE_NAME[ad.type] || '이미지')));
+      txt.appendChild(sub);
+      var del = button('', async function (e) { e.stopPropagation(); if (confirm('"' + (ad.title || '') + '" 광고를 삭제할까요?')) { await removeAd(ad.$id); await refresh(); fill(); } }, 'li-del');
+      del.title = '삭제'; del.setAttribute('aria-label', '삭제');
+      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>';
+      li.onclick = function () { fill(ad); };
+      li.appendChild(img); li.appendChild(txt); li.appendChild(del); list.appendChild(li);
     });
   }
   async function resolve(id, status) {
@@ -129,7 +139,7 @@
     await Promise.all(rel.map(function (r) { return resolve(r.$id, 'deleted'); }));
   }
   function drawReports() {
-    var s = $('reports'); s.textContent = ''; $('count').textContent = reports.length;
+    var s = $('reports'); s.textContent = ''; $('count').textContent = reports.length; $('count').toggleAttribute('data-zero', !reports.length);
     if (!reports.length) s.appendChild(el('div', '검토할 신고가 없습니다.', 'card'));
     reports.forEach(function (r) {
       var card = el('div', '', 'card report'), ad = ads.find(function (a) { return a.$id === r.adId; });
@@ -139,7 +149,7 @@
       card.appendChild(el('p', new Date(r.createdAt).toLocaleString('ko-KR') + ' · ' + r.page, 'meta'));
       var act = el('div', '', 'actions');
       act.appendChild(button('광고 삭제', async function () { if (confirm('광고를 모든 방문자에게서 삭제할까요?')) { await removeAd(r.adId); await refresh(); } }, 'danger'));
-      act.appendChild(button('기각', async function () { await resolve(r.$id, 'dismissed'); await refresh(); }));
+      act.appendChild(button('기각 (문제 없음)', async function () { await resolve(r.$id, 'dismissed'); await refresh(); }));
       card.appendChild(act); s.appendChild(card);
     });
   }
