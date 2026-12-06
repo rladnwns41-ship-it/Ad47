@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // admins/{UID} 문서가 있는 로그인 사용자만 관리자
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function txt(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+    function validAd(d) {
+      return d.keys().hasOnly(['type','theme','title','desc','cta','image','link','ratio','w','x','y','site','path','active','createdAt'])
+        && d.keys().hasAll(['type','theme','title','image','link','ratio','w','x','y','active','createdAt'])
+        && d.type in ['banner','card','overlay','bar']
+        && d.theme in ['light','dark']
+        && txt(d.title, 1, 100)
+        && txt(d.get('desc', ''), 0, 150)
+        && txt(d.get('cta', ''), 0, 20)
+        && txt(d.image, 9, 1000) && d.image.matches('https://.+')
+        && txt(d.link, 9, 1000) && d.link.matches('https://.+')
+        && txt(d.ratio, 1, 20)
+        && d.w is int && d.w >= 80 && d.w <= 1200
+        && d.x is int && d.x >= 0 && d.x <= 100
+        && d.y is int && d.y >= 0 && d.y <= 100
+        && txt(d.get('site', ''), 0, 200)
+        && txt(d.get('path', ''), 0, 300)
+        && d.active is bool
+        && d.createdAt is timestamp;
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false; // 콘솔에서만 추가
+    }
+
+    match /ads/{id} {
+      // 방문자는 게시 중인 광고만, 관리자는 전부
+      allow read: if resource.data.active == true || isAdmin();
+      allow create, update: if isAdmin() && validAd(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /reports/{id} {
+      // 누구나 신고 가능하지만 형식/길이 검사, 상태는 pending 고정, 시간은 서버 시간, 존재하는 광고만
+      allow create: if request.resource.data.keys().hasOnly(['adId','adTitle','reason','page','status','createdAt'])
+        && request.resource.data.keys().hasAll(['adId','adTitle','reason','page','status','createdAt'])
+        && txt(request.resource.data.adId, 1, 100)
+        && txt(request.resource.data.adTitle, 0, 100)
+        && txt(request.resource.data.reason, 2, 500)
+        && txt(request.resource.data.page, 0, 500)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/ads/$(request.resource.data.adId));
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending','dismissed','deleted'];
+    }
+  }
+}
