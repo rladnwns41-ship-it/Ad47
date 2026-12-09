@@ -93,7 +93,13 @@
     try {
       var d = await fs('GET', '/config/global');
       globalOn = !(d.fields && d.fields.enabled && d.fields.enabled.booleanValue === false);
-    } catch (e) { if (e.code === 'NOT_FOUND') globalOn = true; else throw e; }
+    } catch (e) {
+      if (e.code === 'NOT_FOUND') globalOn = true;
+      else if (e.code === 'PERMISSION_DENIED') { // 예전 firestore.rules 가 아직 게시된 상태
+        globalOn = true;
+        setTimeout(function () { $('msg').textContent = 'Firebase 에 예전 규칙이 게시돼 있습니다. 저장소의 firestore.rules 를 Firestore → 규칙 탭에 붙여넣고 게시해야 전체 광고 스위치와 새 형식 저장이 동작합니다.'; });
+      } else throw e;
+    }
   }
   async function refresh() {
     // 신고 목록 읽기는 관리자만 가능 → 권한 확인 겸용 (정렬은 색인 없이 쓰려고 브라우저에서)
@@ -468,9 +474,15 @@
       $('pw').value = '';
       await refresh(); show();
     } catch (err) {
-      $('loginMsg').textContent = err.code === 'PERMISSION_DENIED' && auth
-        ? '관리자로 등록되지 않은 계정입니다. Firestore 에 admins 컬렉션을 만들고 문서 ID 를 ' + auth.uid + ' 로 해서 문서를 추가하세요.'
-        : err.message;
+      var msg = err.message;
+      if (err.code === 'PERMISSION_DENIED' && auth) {
+        var isAdmin = false;
+        try { await fs('GET', '/admins/' + auth.uid); isAdmin = true; } catch (e) {}
+        msg = isAdmin
+          ? '관리자 등록은 확인됐지만 Firestore 규칙이 거부했습니다. 저장소의 firestore.rules 를 Firestore → 규칙 탭에 붙여넣고 게시하세요.'
+          : '관리자로 등록되지 않은 계정입니다. Firestore 에 admins 컬렉션을 만들고 문서 ID 를 ' + auth.uid + ' 로 해서 문서를 추가하세요.';
+      }
+      $('loginMsg').textContent = msg;
     }
   };
   Array.prototype.forEach.call(form.querySelectorAll('select'), function (s) { customSelect(s); });
