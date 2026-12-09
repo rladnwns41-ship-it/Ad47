@@ -55,6 +55,7 @@
       <form id="form" class="panel editor" novalidate>
         <div class="phead"><h2 id="formTitle">새 광고</h2><label class="switch"><input name="active" type="checkbox" checked><span></span>게시</label></div>
 
+        <div class="cols">
         <div class="sec"><h3>형식</h3>
           <div class="fmts" id="fmts"></div>
           <p class="hint" id="fmtHint"></p>
@@ -64,7 +65,9 @@
           <label>제목<input name="title" required maxlength="100" placeholder="예: 겨울 신상 최대 40% 할인"></label>
           <label data-show="card overlay bar popup text"><span>설명</span><input name="desc" maxlength="150" placeholder="한 줄 설명"></label>
           <div class="two"><label>버튼 문구<input name="cta" maxlength="20" placeholder="자세히 보기"></label><div class="lab"><span>테마</span><select name="theme"><option value="light">밝게</option><option value="dark">어둡게</option></select></div></div>
-          <label data-hide="text"><span id="imgLabel">이미지 주소</span><input name="image" type="url" maxlength="1000" placeholder="https://…/image.jpg"></label>
+          <div class="lab" data-hide="text"><span id="imgLabel">이미지</span>
+            <div class="imgbox" id="imgbox"><img id="imgPrev" alt="" referrerpolicy="no-referrer" hidden><video id="vidPrev" muted loop autoplay playsinline hidden></video><input name="image" type="url" maxlength="1000" placeholder="이미지 주소를 입력하세요 (https://…)"><small id="imgErr" hidden>불러올 수 없는 주소입니다</small></div>
+          </div>
           <label>클릭 시 이동 주소<input name="link" type="url" required maxlength="1000" placeholder="https://…"></label>
         </div>
 
@@ -122,19 +125,10 @@
           </div>
         </details>
 
+        </div>
         <div class="savebar"><button type="button" id="dup" class="sm" hidden>복제</button><button class="primary">저장</button></div>
       </form>
 
-      <div class="panel preview">
-        <div class="phead"><h2>미리보기</h2><div class="seg"><button type="button" id="pc" class="tab on">PC</button><button type="button" id="mobile" class="tab">모바일</button></div></div>
-        <div class="url"><input id="siteUrl" type="url" placeholder="내 사이트 주소로 미리보기 (선택)"><button type="button" id="loadSite">불러오기</button></div>
-        <div id="wrap"><div id="stage">
-          <div id="fake"><div class="fnav"><i></i><span></span><span></span><span></span></div><div class="fhero"></div><div class="fline"></div><div class="fline s"></div><div class="fcards"><div></div><div></div><div></div></div><div class="fline"></div><div class="fline s"></div></div>
-          <iframe id="frame" hidden sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
-          <div id="layer"></div>
-        </div></div>
-        <p class="hint">광고를 끌어서 위치를 정할 수 있습니다. 일부 사이트는 미리보기 불러오기를 막아둡니다.</p>
-      </div>
     </div>
   </section>
   <section id="reports" hidden></section>

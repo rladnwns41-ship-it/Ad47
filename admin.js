@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var A = window.AdSys, C = A.cfg, F = A.fs, $ = function (id) { return document.getElementById(id); };
-  var ads = [], reports = [], editing = null, size = [1280, 720], form = $('form'), globalOn = true, filter = 'all';
+  var ads = [], reports = [], editing = null, form = $('form'), globalOn = true, filter = 'all';
   var KEY = 'adsys_admin', auth = null; // { id, refresh, exp, uid, email }
   var ERR = {
     INVALID_LOGIN_CREDENTIALS: '이메일 또는 비밀번호가 틀렸습니다.',
@@ -409,53 +409,42 @@
     $('useNat').hidden = false;
   }
 
-  // ---- 미리보기: 실제 사이트와 같은 계산/스타일 사용 ----
-  var host = el('div', '', 'host'); $('layer').appendChild(host);
-  var root = host.attachShadow({ mode: 'open' });
-  function scale() { return $('wrap').clientWidth ? Math.min($('wrap').clientWidth / size[0], 600 / size[1]) : 0.5; }
+  // ---- 이미지 칸: 주소를 바로 입력하고 그 자리에서 확인 ----
+  var shown = null;
+  function imageBox(d) {
+    var url = A.safeUrl(d.image), vid = d.type === 'video', img = $('imgPrev'), v = $('vidPrev'), key = (vid ? 'v' : 'i') + url;
+    if (shown === key) return;
+    shown = key;
+    $('imgbox').classList.remove('has'); $('imgErr').hidden = true; img.hidden = v.hidden = true;
+    img.removeAttribute('src'); v.removeAttribute('src'); try { v.load(); } catch (e) {}
+    if (!url) return;
+    var m = vid ? v : img;
+    m.onerror = function () { if (shown === key) { $('imgErr').hidden = false; } };
+    m[vid ? 'onloadedmetadata' : 'onload'] = function () {
+      if (shown !== key) return;
+      m.hidden = false; $('imgbox').classList.add('has');
+      var w = m.naturalWidth || m.videoWidth, h = m.naturalHeight || m.videoHeight;
+      if (w && h) showNat(d.image, w, h);
+    };
+    m.src = url;
+  }
   function toggleFields(t) {
     Array.prototype.forEach.call(form.querySelectorAll('[data-show],[data-hide]'), function (n) {
       var s = n.dataset.show, h = n.dataset.hide;
       n.hidden = (s && s.split(' ').indexOf(t) < 0) || (h && h.split(' ').indexOf(t) >= 0);
     });
-    $('imgLabel').textContent = t === 'video' ? '동영상 주소 (mp4, webm)' : '이미지 주소';
-    form.elements.image.placeholder = t === 'video' ? 'https://…/video.mp4' : 'https://…/image.jpg';
+    $('imgLabel').textContent = t === 'video' ? '동영상 (mp4, webm)' : '이미지';
+    form.elements.image.placeholder = t === 'video' ? '동영상 주소를 입력하세요 (https://…)' : '이미지 주소를 입력하세요 (https://…)';
     $('fmtHint').textContent = (FMTS.find(function (f) { return f[0] === t; }) || FMTS[0])[3];
   }
-  function preview() {
-    var d = data(), s;
+  function preview() { // 입력값을 화면에 반영 (미리보기 패널 없음)
+    var d = data();
     syncs.forEach(function (f) { f(); });
     toggleFields(d.type);
     $('ox').textContent = d.x + '%'; $('oy').textContent = d.y + '%'; $('or').textContent = d.radius + 'px';
     if (!nat || nat[0] !== d.image) { nat = null; $('useNat').hidden = true; $('nat').textContent = "비율 '자동'은 이미지 원본 비율에 맞춥니다."; }
     else showNat(nat[0], nat[1], nat[2]);
-    s = scale();
-    $('stage').style.width = size[0] + 'px'; $('stage').style.height = size[1] + 'px';
-    $('stage').style.transform = 'scale(' + s + ')';
-    $('stage').style.left = Math.max(0, ($('wrap').clientWidth - size[0] * s) / 2) + 'px';
-    $('wrap').style.height = size[1] * s + 'px';
-    root.textContent = '';
-    root.appendChild(el('style', A.css + '.box{cursor:move;touch-action:none;animation:none!important}.box a{pointer-events:none}.box.full,.box.popup{cursor:default}'));
-    if (!A.safeUrl(d.image)) d.image = '';
-    var box = A.makeBox(d, null, null, { preview: true });
-    box._onmedia = function (w, h) { if (w && h && d.image) showNat(d.image, w, h); };
-    A.place(box, d, size[0], size[1]); root.appendChild(box);
-    if (d.type === 'full' || d.type === 'popup') return; // 위치 고정 형식은 끌기 없음
-    box.onpointerdown = function (e) {
-      e.preventDefault();
-      var p = A.layout(d, size[0], size[1]), sx = e.clientX, sy = e.clientY;
-      function move(ev) {
-        var k = scale(), fx = size[0] - 24 - p.w, fy = size[1] - 24 - p.h;
-        var nx = p.left - 12 + (ev.clientX - sx) / k, ny = p.top - 12 + (ev.clientY - sy) / k;
-        if (d.type === 'strip') ny = p.top + (ev.clientY - sy) / k < size[1] / 2 - p.h / 2 ? 0 : fy;
-        if (fx > 0 && d.type !== 'strip') form.elements.x.value = d.x = Math.round(Math.min(100, Math.max(0, nx / fx * 100)));
-        if (fy > 0) form.elements.y.value = d.y = Math.round(Math.min(100, Math.max(0, ny / fy * 100)));
-        $('ox').textContent = d.x + '%'; $('oy').textContent = d.y + '%';
-        A.place(box, d, size[0], size[1]);
-      }
-      function up() { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }
-      addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    };
+    imageBox(d);
   }
   function tab(name) {
     if (openDd) openDd.close();
@@ -463,7 +452,6 @@
     $('tabAds').classList.toggle('on', name === 'ads'); $('tabReports').classList.toggle('on', name === 'reports');
     if (name === 'ads') preview();
   }
-  function device(m) { size = m ? [390, 760] : [1280, 720]; $('mobile').classList.toggle('on', m); $('pc').classList.toggle('on', !m); preview(); }
   function show() { $('login').hidden = true; $('app').hidden = false; preview(); }
 
   // ---- 이벤트 ----
@@ -542,13 +530,5 @@
   $('tabAds').onclick = function () { tab('ads'); };
   $('tabReports').onclick = guard(async function () { tab('reports'); await refresh(); });
   $('logout').onclick = function () { store(null); location.reload(); };
-  $('pc').onclick = function () { device(false); };
-  $('mobile').onclick = function () { device(true); };
-  $('loadSite').onclick = guard(function () {
-    var v = $('siteUrl').value.trim(), u = v && A.safeUrl(v);
-    if (v && (!u || new URL(u).origin === location.origin)) throw new Error('다른 도메인의 https 주소만 불러올 수 있습니다.');
-    $('frame').hidden = !u; $('fake').hidden = !!u; $('frame').src = u || 'about:blank';
-  });
-  addEventListener('resize', function () { if (!$('app').hidden) preview(); });
   if (auth) refresh().then(show).catch(function () {});
 })();

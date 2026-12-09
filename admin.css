@@ -71,7 +71,7 @@ main>.err{background:var(--danger-soft);border:1px solid #fecaca}
 body.alloff .stats b#sOn{color:var(--ink3);text-decoration:line-through}
 
 /* 레이아웃 */
-.grid{display:grid;grid-template-columns:300px 420px minmax(0,1fr);gap:12px;align-items:start}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 14px;border-bottom:1px solid var(--line)}
 
@@ -97,8 +97,18 @@ body.alloff .stats b#sOn{color:var(--ink3);text-decoration:line-through}
 .li-del:hover{background:var(--danger-soft);color:var(--danger)}
 .li-del svg{width:14px;height:14px}
 
-/* 편집 폼 */
+/* 편집 폼: 섹션을 여러 단으로 나눠 세로로 길어지지 않게 */
 .editor{display:flex;flex-direction:column}
+.cols{columns:340px 3;column-gap:0;column-rule:1px solid var(--line)}
+.cols>.sec{break-inside:avoid;border-bottom:1px solid var(--line)}
+
+/* 이미지 칸 (주소 입력 + 그 자리 확인) */
+.imgbox{position:relative;height:150px;border:1px dashed var(--line2);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px;background:repeating-linear-gradient(135deg,#fafaf9 0 10px,#f3f2f1 10px 20px)}
+.imgbox img,.imgbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fafaf9}
+.imgbox input{position:relative;z-index:1;width:100%;max-width:440px;text-align:center}
+.imgbox.has{border-style:solid;align-items:flex-end;padding:8px}
+.imgbox.has input{max-width:none;text-align:left;height:30px;font-size:12px;background:rgba(255,255,255,.92)}
+.imgbox small{position:absolute;bottom:6px;left:0;right:0;text-align:center;color:var(--danger)}
 .sec{padding:14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
@@ -164,21 +174,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .switch.master em{font-style:normal;font-weight:600}
 body.alloff .switch.master{border-color:#fde68a;background:#fffbeb}
 
-/* 미리보기 */
-.preview{position:sticky;top:66px;display:flex;flex-direction:column}
-.preview .url{display:flex;gap:6px;padding:10px 14px 0}
-.preview .url input{height:32px}.preview .url button{height:32px}
-.preview .hint{padding:0 14px 12px}
-#wrap{position:relative;overflow:hidden;margin:10px 14px;border:1px solid var(--line);border-radius:6px;background:#fafaf9}
-#stage{position:absolute;top:0;transform-origin:0 0;background:#fff;overflow:hidden}
-#fake,#frame,#layer{position:absolute;inset:0;width:100%;height:100%;border:0}
-#fake{padding:5%;display:flex;flex-direction:column;gap:20px;overflow:hidden}
-#fake div,#fake i,#fake span{background:#f0efed;border-radius:6px}
-#fake .fnav{background:none;display:flex;gap:16px}.fnav i{width:90px;height:26px;margin-right:auto}.fnav span{width:48px;height:26px}
-.fhero{height:220px;flex:none}.fline{height:18px;flex:none}.fline.s{width:60%}
-#fake .fcards{background:none;display:flex;gap:16px;height:150px;flex:none}.fcards div{flex:1}
-#layer{pointer-events:none}#layer .host{position:absolute;inset:0}
-
 /* 신고 검토 */
 #reports{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 #reports>.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -196,14 +191,13 @@ body.alloff .switch.master{border-color:#fde68a;background:#fffbeb}
 
 /* 반응형 */
 @media(max-width:1300px){
-  .grid{grid-template-columns:400px minmax(0,1fr)}
+  .grid{grid-template-columns:minmax(0,1fr)}
   .listp{grid-column:1/-1;position:static;max-height:none}
   .tools{flex-direction:row;flex-wrap:wrap}.tools input{flex:1 1 220px}.tools .seg{flex:0 0 auto}
   #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px;max-height:300px}
 }
 @media(max-width:880px){
   .grid{grid-template-columns:minmax(0,1fr)}
-  .preview{position:static}
   main{padding:12px 10px 32px}
   .top{padding:0 10px;gap:8px}
   .top .name{display:none}

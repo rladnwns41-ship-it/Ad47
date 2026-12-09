@@ -163,7 +163,7 @@
       '@media(prefers-reduced-motion:reduce){.box.swap,.box.leave{animation:none!important}}';
 
     var ICONS = {
-      flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+      flag: 'M6.5 21V4h11l-2 4 2 4h-11',
       close: 'M6 6l12 12M18 6L6 18',
       image: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01'
     };
