@@ -117,8 +117,8 @@ body.alloff .stats b#sOn{color:var(--ink3);text-decoration:line-through}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
 .savebar{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
-.savebar button{height:34px;padding:0 16px;font-size:13px}
-.savebar .primary{min-width:96px}
+.savebar button{height:34px;width:96px;padding:0;font-size:13px}
+.savebar button:focus-visible{box-shadow:none;outline:2px solid var(--hover);outline-offset:2px}
 
 details.more{gap:0}
 details.more summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:8px;user-select:none}
