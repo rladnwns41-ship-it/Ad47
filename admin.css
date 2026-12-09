@@ -117,6 +117,7 @@ body.alloff .stats b#sOn{color:var(--ink3);text-decoration:line-through}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
 .savebar{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+.savebar button{height:34px;padding:0 16px;font-size:13px}
 .savebar .primary{min-width:96px}
 
 details.more{gap:0}
@@ -190,10 +191,6 @@ body.alloff .switch.master{border-color:var(--warn-line);background:var(--warn-b
 .meta{font-size:12px!important;color:var(--ink3)}
 .actions{display:flex;gap:6px;margin-top:auto}
 .actions button{flex:1}
-
-/* 알림 */
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--soft);border:1px solid var(--line2);color:var(--ink);font-size:13px;font-weight:500;padding:9px 14px;border-radius:6px;transition:opacity .15s,transform .15s;z-index:50}
-.toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* 반응형 */
 @media(max-width:1300px){

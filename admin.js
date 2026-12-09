@@ -81,13 +81,6 @@
   }
   function el(tag, text, cls) { var n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
   function button(text, fn, cls) { var b = el('button', text, cls); b.type = 'button'; b.onclick = guard(fn); return b; }
-  var toastTimer = 0;
-  function toast(text) {
-    var t = $('toast') || document.body.appendChild(Object.assign(el('div', '', 'toast'), { id: 'toast' }));
-    t.textContent = text; t.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, 1800);
-  }
-
   // ---- 데이터 ----
   async function loadGlobal() {
     try {
@@ -500,7 +493,6 @@
     }
     await refresh();
     fill(ads.find(function (a) { return a.$id === id; }));
-    toast('저장했습니다');
   });
   $('dup').onclick = function () { var ad = ads.find(function (a) { return a.$id === editing; }); if (ad) fill(ad, true); };
   $('useNat').onclick = function () { if (nat) { var g = gcd(nat[1], nat[2]); form.elements.ratio.value = nat[1] / g + ':' + nat[2] / g; preview(); } };
@@ -511,20 +503,20 @@
   });
   $('allOn').onclick = guard(async function () {
     var ids = visible().filter(function (a) { return !a.active; }).map(function (a) { return a.$id; });
-    if (!ids.length) return toast('게시할 광고가 없습니다');
-    if (confirm('목록에 보이는 광고 ' + ids.length + '개를 게시할까요?')) { await setActive(ids, true); toast(ids.length + '개 게시'); }
+    if (!ids.length) return;
+    if (confirm('목록에 보이는 광고 ' + ids.length + '개를 게시할까요?')) { await setActive(ids, true); }
   });
   $('allOff').onclick = guard(async function () {
     var ids = visible().filter(function (a) { return a.active; }).map(function (a) { return a.$id; });
-    if (!ids.length) return toast('중지할 광고가 없습니다');
-    if (confirm('목록에 보이는 광고 ' + ids.length + '개를 중지할까요?')) { await setActive(ids, false); toast(ids.length + '개 중지'); }
+    if (!ids.length) return;
+    if (confirm('목록에 보이는 광고 ' + ids.length + '개를 중지할까요?')) { await setActive(ids, false); }
   });
   $('master').onchange = guard(async function () {
     var on = $('master').checked;
     if (!on && !confirm('모든 사이트에서 광고를 끌까요? 개별 광고 설정은 그대로 남습니다.')) { $('master').checked = true; return; }
     try {
       await fs('PATCH', '/config/global?updateMask.fieldPaths=enabled', { fields: F.toFields({ enabled: on }) });
-      globalOn = on; drawMaster(); toast(on ? '전체 광고를 켰습니다' : '전체 광고를 껐습니다');
+      globalOn = on; drawMaster();
     } catch (e) { $('master').checked = globalOn; throw e; }
   });
   $('tabAds').onclick = function () { tab('ads'); };
