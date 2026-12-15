@@ -26,16 +26,19 @@ service cloud.firestore {
       return d.keys().hasOnly(['type','theme','title','desc','cta','image','link','ratio','w','x','y',
                                'site','path','sites','exclude','device','start','end',
                                'radius','shadow','border','bg','fg','btn','font','label','anim',
-                               'delay','closeDelay','hideHours','active','createdAt'])
+                               'delay','closeDelay','hideHours','design','pos','active','createdAt'])
         && d.keys().hasAll(['type','theme','title','link','ratio','w','x','y','active','createdAt'])
-        && d.type in ['banner','card','overlay','bar','strip','popup','full','text','video']
+        && d.type in ['banner','card','overlay','bar','strip','popup','full','text','video','canvas']
         && d.theme in ['light','dark']
         && txt(d.title, 1, 100)
         && txt(d.get('desc', ''), 0, 150)
         && txt(d.get('cta', ''), 0, 20)
         && txt(d.get('image', ''), 0, 1000)
         && (d.get('image', '') == '' || d.image.matches('https://.+'))
-        && (d.type == 'text' || d.get('image', '') != '')
+        && (d.type == 'text' || d.type == 'canvas' || d.get('image', '') != '')
+        && txt(d.get('design', ''), 0, 60000)
+        && (d.type != 'canvas' || d.get('design', '').size() >= 10)
+        && txt(d.get('pos', ''), 0, 6000)
         && txt(d.link, 9, 1000) && d.link.matches('https://.+')
         && txt(d.ratio, 1, 20)
         && d.w is int && d.w >= 80 && d.w <= 1200

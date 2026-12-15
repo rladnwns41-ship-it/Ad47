@@ -64,8 +64,8 @@
         <div class="sec"><h3>내용</h3>
           <label>제목<input name="title" required maxlength="100" placeholder="예: 겨울 신상 최대 40% 할인"></label>
           <label data-show="card overlay bar popup text"><span>설명</span><input name="desc" maxlength="150" placeholder="한 줄 설명"></label>
-          <div class="two"><label>버튼 문구<input name="cta" maxlength="20" placeholder="자세히 보기"></label><div class="lab"><span>테마</span><select name="theme"><option value="light">밝게</option><option value="dark">어둡게</option></select></div></div>
-          <div class="lab" data-hide="text"><span id="imgLabel">이미지</span>
+          <div class="two" data-hide="canvas"><label>버튼 문구<input name="cta" maxlength="20" placeholder="자세히 보기"></label><div class="lab"><span>테마</span><select name="theme"><option value="light">밝게</option><option value="dark">어둡게</option></select></div></div>
+          <div class="lab" data-hide="text canvas"><span id="imgLabel">이미지</span>
             <div class="imgbox" id="imgbox"><img id="imgPrev" alt="" referrerpolicy="no-referrer" hidden><video id="vidPrev" muted loop autoplay playsinline hidden></video><input name="image" type="url" maxlength="1000" placeholder="이미지 주소를 입력하세요 (https://…)"><small id="imgErr" hidden>불러올 수 없는 주소입니다</small></div>
           </div>
           <label>클릭 시 이동 주소<input name="link" type="url" required maxlength="1000" placeholder="https://…"></label>
@@ -73,12 +73,17 @@
 
         <div class="sec"><h3>크기 · 위치</h3>
           <div class="two">
-            <div class="lab" data-hide="full bar text"><span>비율</span><input name="ratio" value="auto" maxlength="20"></div>
+            <div class="lab" data-hide="full bar text canvas"><span>비율</span><input name="ratio" value="auto" maxlength="20"></div>
             <label data-hide="full"><span>너비 (px)</span><input name="w" type="number" min="80" max="1200" value="320"></label>
           </div>
-          <div class="natrow" data-hide="full bar text"><small id="nat">비율 '자동'은 이미지 원본 비율에 맞춥니다.</small><button type="button" id="useNat" class="sm" hidden>원본 비율 고정</button></div>
+          <div class="natrow" data-hide="full bar text canvas"><small id="nat">비율 '자동'은 이미지 원본 비율에 맞춥니다.</small><button type="button" id="useNat" class="sm" hidden>원본 비율 고정</button></div>
           <label class="range" data-hide="full popup strip">가로 위치 <output id="ox"></output><input name="x" type="range" min="0" max="100" value="100"></label>
           <label class="range" data-hide="full popup">세로 위치 <output id="oy"></output><input name="y" type="range" min="0" max="100" value="100"></label>
+          <div class="posbox" data-hide="full popup">
+            <div class="seg postabs" id="posTabs"></div>
+            <div class="posstage" id="posStage"></div>
+            <div class="posfoot"><div class="seg" id="posDev"><button type="button" class="tab on" data-d="pc">PC</button><button type="button" class="tab" data-d="mobile">모바일</button></div><small id="posHint"></small><button type="button" id="posReset" class="sm" hidden>기본 위치로</button></div>
+          </div>
         </div>
 
         <div class="sec"><h3>노출 사이트</h3>
@@ -101,14 +106,14 @@
               <div class="lab"><span>글꼴</span><select name="font"><option value="site">사이트 글꼴</option><option value="system">기본 글꼴</option></select></div>
               <div class="lab"><span>등장 효과</span><select name="anim"><option value="none">없음</option><option value="fade" selected>페이드</option><option value="slide">슬라이드</option></select></div>
             </div>
-            <div class="three">
+            <div class="three" data-hide="canvas">
               <div class="lab"><span>배경색</span><div class="color"><input type="color" data-for="bg" value="#ffffff"><input name="bg" maxlength="7" placeholder="기본"></div></div>
               <div class="lab"><span>글자색</span><div class="color"><input type="color" data-for="fg" value="#1a1a1a"><input name="fg" maxlength="7" placeholder="기본"></div></div>
               <div class="lab"><span>버튼색</span><div class="color"><input type="color" data-for="btn" value="#1a1a1a"><input name="btn" maxlength="7" placeholder="기본"></div></div>
             </div>
             <div class="two">
               <div class="lab"><span>광고 표시 문구</span><input name="label" value="광고" maxlength="12"></div>
-              <label class="switch inl"><input name="border" type="checkbox" checked><span></span>테두리</label>
+              <label class="switch inl" data-hide="canvas"><input name="border" type="checkbox" checked><span></span>테두리</label>
             </div>
           </div>
         </details>
@@ -126,6 +131,7 @@
         </details>
 
         </div>
+        <div class="sec cvsec" data-show="canvas"><h3>캔버스 <small>요소를 끌어서 배치하세요. 광고 어디를 눌러도 이동 주소로 갑니다.</small></h3><input type="hidden" name="design"><div id="cv"></div></div>
         <div class="savebar"><button type="button" id="dup" hidden>복제</button><button class="primary">저장</button></div>
       </form>
 
@@ -135,6 +141,7 @@
   </main>
 </div>
 <script src="ad.js" data-manual></script>
+<script src="canvas.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

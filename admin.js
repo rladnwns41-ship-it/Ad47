@@ -119,17 +119,23 @@
       font: f.font.value, label: f.label.value.trim() || '광고', anim: f.anim.value, active: f.active.checked
     };
     Object.keys(NUM).forEach(function (k) { d[k] = num(k); });
+    if (posTarget && posSaved) { d.x = posSaved.x; d.y = posSaved.y; d.w = posSaved.w; } // 사이트 탭을 편집 중이면 칸에는 그 사이트 값이 들어 있음
+    d.design = d.type === 'canvas' ? f.design.value : '';
+    if (d.type === 'canvas') d.image = '';
+    d.pos = posJSON(d.sites);
     return d;
   }
   function legacySites(ad) { return A.siteList(ad).join('\n'); }
   function fill(ad, dup) {
     editing = ad && !dup ? ad.$id : null;
     form.reset();
-    form.elements.sites.value = ''; form.elements.exclude.value = ''; // hidden 입력은 reset 으로 안 지워짐
+    form.elements.sites.value = ''; form.elements.exclude.value = ''; form.elements.design.value = ''; // hidden 입력은 reset 으로 안 지워짐
+    posTarget = ''; posSaved = null; posMap = ad ? A.parsePos(ad) : {};
     if (ad) {
       var src = Object.assign({}, ad, { sites: legacySites(ad) });
       Object.keys(data()).forEach(function (k) {
         var f = form.elements[k];
+        if (!f) return; // pos 는 별도 상태
         if (src[k] == null || (src[k] === '' && /^(type|theme|ratio|device|shadow|font|anim|label)$/.test(k))) return;
         if (f.type === 'checkbox') f.checked = !!src[k]; else f.value = src[k];
       });
@@ -137,6 +143,7 @@
     }
     $('formTitle').textContent = dup ? '새 광고 (복제)' : ad ? '광고 수정' : '새 광고';
     $('dup').hidden = !editing;
+    cv.load(form.elements.design.value);
     drawList(); drawSugg(); preview();
     if (innerWidth < 1100 && ad) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -157,7 +164,7 @@
   }
 
   // ---- 목록 ----
-  var TYPE_NAME = { banner: '이미지', card: '카드', overlay: '오버레이', bar: '가로 바', strip: '띠 배너', popup: '팝업', full: '전면', text: '텍스트', video: '동영상' };
+  var TYPE_NAME = { banner: '이미지', card: '카드', overlay: '오버레이', bar: '가로 바', strip: '띠 배너', popup: '팝업', full: '전면', text: '텍스트', video: '동영상', canvas: '캔버스' };
   function visible() {
     var q = $('q').value.trim().toLowerCase();
     return ads.filter(function (a) {
@@ -182,7 +189,12 @@
     rows.forEach(function (ad) {
       var li = el('li', '', (ad.$id === editing ? 'sel ' : '') + (ad.active ? '' : 'paused')), th = el('div', '', 'th'), txt = el('div', '', 'li-txt');
       var src = A.safeUrl(ad.image);
-      if (ad.type === 'text' || !src) th.textContent = ad.type === 'text' ? 'Aa' : '';
+      var dz = ad.type === 'canvas' && A.design.parse(ad);
+      if (dz) { // 캔버스: 디자인을 작게 그려서 보여줌
+        var art = A.design.render(dz), k = Math.min(42 / dz.w, 30 / dz.h);
+        art.style.transform = 'scale(' + k + ')'; art.style.left = (42 - dz.w * k) / 2 + 'px'; art.style.top = (30 - dz.h * k) / 2 + 'px';
+        th.style.position = 'relative'; th.appendChild(art);
+      } else if (ad.type === 'text' || !src) th.textContent = ad.type === 'text' ? 'Aa' : '';
       else if (ad.type === 'video') th.textContent = '▶';
       else { var img = el('img'); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = src; img.onerror = function () { img.remove(); }; th.appendChild(img); }
       txt.appendChild(el('b', ad.title || '(제목 없음)'));
@@ -315,7 +327,8 @@
     ['popup', '팝업', '<rect x="2" y="3" width="20" height="18" rx="2" stroke-dasharray="2 2"/><rect x="7" y="7" width="10" height="10" rx="1"/>', '화면 가운데에 배경을 어둡게 하고 띄웁니다. 방문 시 한 번.'],
     ['full', '전면', '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', '화면 전체를 덮습니다. 닫기 대기와 함께 쓰는 걸 권장합니다.'],
     ['text', '텍스트', '<path d="M5 7h14M5 12h10M5 17h7"/>', '이미지 없이 글과 버튼만. 가장 가볍습니다.'],
-    ['video', '동영상', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>', 'mp4 주소를 넣으면 소리 없이 자동 반복 재생합니다.']
+    ['video', '동영상', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>', 'mp4 주소를 넣으면 소리 없이 자동 반복 재생합니다.'],
+    ['canvas', '캔버스', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h6M7 11h4"/><rect x="12" y="13" width="6" height="5" rx="1"/>', '글자·이미지·도형·버튼을 캔버스에서 자유롭게 배치해 직접 디자인합니다.']
   ];
   (function () {
     var box = $('fmts');
@@ -430,14 +443,17 @@
     form.elements.image.placeholder = t === 'video' ? '동영상 주소를 입력하세요 (https://…)' : '이미지 주소를 입력하세요 (https://…)';
     $('fmtHint').textContent = (FMTS.find(function (f) { return f[0] === t; }) || FMTS[0])[3];
   }
-  function preview() { // 입력값을 화면에 반영 (미리보기 패널 없음)
+  function preview() { // 입력값을 화면에 반영
+    trackPos(); fixPosTarget();
     var d = data();
+    if (d.type === 'canvas' && !form.elements.design.value) { cv.load(AdCanvas.defaults(d.title)); d.design = form.elements.design.value; }
     syncs.forEach(function (f) { f(); });
     toggleFields(d.type);
-    $('ox').textContent = d.x + '%'; $('oy').textContent = d.y + '%'; $('or').textContent = d.radius + 'px';
+    var cp = curPos(); $('ox').textContent = cp.x + '%'; $('oy').textContent = cp.y + '%'; $('or').textContent = d.radius + 'px';
     if (!nat || nat[0] !== d.image) { nat = null; $('useNat').hidden = true; $('nat').textContent = "비율 '자동'은 이미지 원본 비율에 맞춥니다."; }
     else showNat(nat[0], nat[1], nat[2]);
     imageBox(d);
+    drawPos(d);
   }
   function tab(name) {
     if (openDd) openDd.close();
@@ -446,6 +462,107 @@
     if (name === 'ads') preview();
   }
   function show() { $('login').hidden = true; $('app').hidden = false; preview(); }
+
+  // ---- 사이트별 위치 ----
+  // 칸(x, y, w)에는 지금 고르고 있는 탭의 값이 들어 있음. 기본 탭 값은 사이트 탭을 보는 동안 posSaved 에 보관
+  var posTarget = '', posSaved = null, posMap = {};
+  function curPos() { return { x: num('x'), y: num('y'), w: num('w') }; }
+  function setPos(p) { form.elements.x.value = p.x; form.elements.y.value = p.y; form.elements.w.value = p.w; }
+  function sameSite(a, b) { return a.toLowerCase() === b.toLowerCase(); }
+  function posJSON(sites) {
+    var list = A.entries(sites), out = {}, n = 0;
+    Object.keys(posMap).forEach(function (k) { if (list.some(function (s) { return sameSite(s, k); })) { out[k] = posMap[k]; n++; } });
+    return n ? JSON.stringify(out) : '';
+  }
+  function trackPos() { // 사이트 탭에서 위치를 바꾸면 그 사이트 전용 위치가 생김
+    if (!posTarget || !posSaved) return;
+    var c = curPos();
+    if (posMap[posTarget] || c.x !== posSaved.x || c.y !== posSaved.y || c.w !== posSaved.w) posMap[posTarget] = c;
+  }
+  function fixPosTarget() { // 보고 있던 사이트를 목록에서 뺐으면 기본 탭으로
+    if (posTarget && !A.entries(form.elements.sites.value).some(function (s) { return s === posTarget; })) {
+      setPos(posSaved); posTarget = ''; posSaved = null;
+    }
+  }
+  function selectPos(t) {
+    if (t === posTarget) return;
+    if (!posTarget) posSaved = curPos(); else trackPos();
+    posTarget = t;
+    setPos(t ? posMap[t] || posSaved : posSaved);
+    if (!t) posSaved = null;
+    preview();
+  }
+  var VP = { pc: [1280, 800], mobile: [390, 760] }, dev = 'pc', stage = null;
+  var sroot = $('posStage').attachShadow({ mode: 'open' }), vp = document.createElement('div');
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = A.css + ':host{display:block}.vp{position:absolute;top:0;transform-origin:0 0;overflow:hidden;background:#fafafa}' +
+      '.pg{position:absolute;inset:0;padding:28px 40px;display:flex;flex-direction:column;gap:14px}.pg i{display:block;height:12px;border-radius:6px;background:#e9e9ec}' +
+      '.pg .nav{height:22px;width:40%;background:#dcdce1}.pg .hero{height:160px;border-radius:10px;background:#efeff2}.vp .box{cursor:grab}.vp .box:active{cursor:grabbing}.vp .box.fixed{cursor:default}';
+    sroot.appendChild(st);
+    vp.className = 'vp';
+    var pg = document.createElement('div'); pg.className = 'pg';
+    ['nav', 'hero', '', '', 'short', '', ''].forEach(function (c, i) { var b = document.createElement('i'); if (c) b.className = c; if (!c || c === 'short') b.style.width = [90, 70, 82, 50, 95, 60][i % 6] + '%'; pg.appendChild(b); });
+    vp.appendChild(pg); sroot.appendChild(vp);
+  })();
+  function drawPos(d) {
+    var host = $('posStage'), W = host.clientWidth, size = VP[dev];
+    var sites = A.entries(form.elements.sites.value), tabs = $('posTabs');
+    tabs.textContent = '';
+    tabs.hidden = !sites.length;
+    [''].concat(sites).forEach(function (s) {
+      var b = el('button', s || '기본', 'tab' + (s === posTarget ? ' on' : '') + (s && posMap[s] ? ' has' : ''));
+      b.type = 'button'; b.title = s ? (posMap[s] ? s + ' 전용 위치' : s + ' (기본 위치 사용 중)') : '따로 지정하지 않은 모든 사이트';
+      b.onclick = function () { selectPos(s); };
+      tabs.appendChild(b);
+    });
+    $('posReset').hidden = !(posTarget && posMap[posTarget]);
+    $('posHint').textContent = !posTarget ? '광고를 끌어서 위치를 정하세요' : posMap[posTarget] ? posTarget + ' 에서만 이 위치에 나옵니다' : '끌어서 옮기면 ' + posTarget + ' 에만 적용됩니다';
+    if (!W) return;
+    var s = Math.min(W / size[0], 380 / size[1]);
+    host.style.height = Math.round(size[1] * s) + 'px';
+    vp.style.width = size[0] + 'px'; vp.style.height = size[1] + 'px';
+    vp.style.left = (W - size[0] * s) / 2 + 'px'; vp.style.transform = 'scale(' + s + ')';
+    if (stage && stage.box) stage.box.remove();
+    var ad = Object.assign({}, d, curPos(), { $id: 'preview' });
+    var box = A.makeBox(ad, false, function () {}, { preview: true });
+    if (ad.type === 'full' || ad.type === 'popup') box.classList.add('fixed');
+    vp.appendChild(box); A.place(box, ad, size[0], size[1]);
+    stage = { ad: ad, box: box, s: s, size: size };
+  }
+  vp.addEventListener('click', function (e) { e.preventDefault(); }, true);
+  vp.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  vp.addEventListener('pointerdown', function (e) {
+    if (!stage || !stage.box.contains(e.target) || e.button > 0) return;
+    var ad = stage.ad, t = ad.type, VW = stage.size[0], VH = stage.size[1];
+    if (t === 'full' || t === 'popup') return;
+    e.preventDefault();
+    var p0 = A.layout(ad, VW, VH), sx = e.clientX, sy = e.clientY, m = 12, id = e.pointerId;
+    try { vp.setPointerCapture(id); } catch (x) {}
+    function mv(ev) {
+      if (ev.pointerId !== id) return;
+      var left = p0.left + (ev.clientX - sx) / stage.s, top = p0.top + (ev.clientY - sy) / stage.s;
+      var x = t === 'strip' ? ad.x : Math.round(Math.min(100, Math.max(0, (left - m) / Math.max(1, VW - m * 2 - p0.w) * 100)));
+      var y = t === 'strip' ? (top + p0.h / 2 < VH / 2 ? 0 : 100) : Math.round(Math.min(100, Math.max(0, (top - m) / Math.max(1, VH - m * 2 - p0.h) * 100)));
+      ad.x = x; ad.y = y; form.elements.x.value = x; form.elements.y.value = y;
+      $('ox').textContent = x + '%'; $('oy').textContent = y + '%';
+      A.place(stage.box, ad, VW, VH);
+    }
+    function up(ev) {
+      if (ev.pointerId !== id) return;
+      vp.removeEventListener('pointermove', mv); vp.removeEventListener('pointerup', up); vp.removeEventListener('pointercancel', up);
+      preview();
+    }
+    vp.addEventListener('pointermove', mv); vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+  });
+  Array.prototype.forEach.call($('posDev').children, function (b) {
+    b.onclick = function () { dev = b.dataset.d; Array.prototype.forEach.call($('posDev').children, function (x) { x.classList.toggle('on', x === b); }); drawPos(data()); };
+  });
+  $('posReset').onclick = function () { if (posTarget) { delete posMap[posTarget]; setPos(posSaved); preview(); } };
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!$('app').hidden) drawPos(data()); }).observe($('posStage'));
+
+  // ---- 캔버스 편집기 ----
+  var cv = AdCanvas.create($('cv'), form.elements.design, preview);
 
   // ---- 이벤트 ----
   $('login').onsubmit = async function (e) {
@@ -474,7 +591,14 @@
   form.onsubmit = guard(async function () {
     var d = data();
     if (!d.title) throw new Error('제목을 입력하세요.');
-    if (d.type !== 'text' && !A.safeUrl(d.image)) throw new Error((d.type === 'video' ? '동영상' : '이미지') + ' 주소는 https:// 로 시작해야 합니다.');
+    if (d.type === 'canvas') {
+      var dz = A.design.parse({ design: d.design });
+      if (!dz || !dz.els.length) throw new Error('캔버스에 요소를 하나 이상 넣으세요.');
+      if (d.design.length > 60000) throw new Error('캔버스 디자인이 너무 큽니다. 요소 수를 줄여주세요.');
+      if (dz.els.some(function (e) { return e.t === 'image' && !A.safeUrl(e.src); })) throw new Error('캔버스 이미지 주소는 https:// 로 시작해야 합니다.');
+    }
+    if (d.pos.length > 6000) throw new Error('사이트별 위치가 너무 많습니다.');
+    if (d.type !== 'text' && d.type !== 'canvas' && !A.safeUrl(d.image)) throw new Error((d.type === 'video' ? '동영상' : '이미지') + ' 주소는 https:// 로 시작해야 합니다.');
     if (d.image && !A.safeUrl(d.image)) throw new Error('이미지 주소는 https:// 로 시작해야 합니다.');
     if (!A.safeUrl(d.link)) throw new Error('이동 주소는 https:// 로 시작해야 합니다.');
     if (d.ratio !== 'auto' && !/^\d+(\.\d+)?[:\/]\d+(\.\d+)?$/.test(d.ratio)) throw new Error("비율은 16:9 처럼 입력하거나 '자동'(auto)으로 두세요.");
