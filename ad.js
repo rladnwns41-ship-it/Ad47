@@ -64,15 +64,14 @@
     function isHex(c) { return /^#[0-9a-fA-F]{6}$/.test(c || ''); }
 
     // ---- 형식 ----
-    var TYPES = ['banner', 'card', 'overlay', 'bar', 'strip', 'popup', 'full', 'text', 'video', 'canvas'];
+    var TYPES = ['banner', 'card', 'overlay', 'bar', 'strip', 'popup', 'full', 'text', 'video'];
     function typeOf(ad) { return TYPES.indexOf(ad.type) < 0 ? 'banner' : ad.type; }
-    function needsMedia(t) { return t !== 'text' && t !== 'canvas'; }
+    function needsMedia(t) { return t !== 'text'; }
     var BODY = 112, BAR = 72; // card/popup 글자 영역 높이, bar/text 전체 높이
 
     // ---- 비율: 'auto' 면 이미지/영상 원본 비율 사용 ----
     var NR = {}; // 주소별 원본 비율 캐시
     function ratioOf(ad) {
-      if (typeOf(ad) === 'canvas') { var dz = parseDesign(ad); return dz ? dz.w / dz.h : 16 / 9; }
       var s = String(ad.ratio || '').trim();
       if (!s || s === 'auto') return NR[ad.image] || 16 / 9;
       var m = /^(\d+(?:\.\d+)?)\s*[:\/x×]\s*(\d+(?:\.\d+)?)$/.exec(s);
@@ -106,83 +105,6 @@
       box.style.left = p.left + 'px'; box.style.top = p.top + 'px';
       if (p.iw && media) { media.style.width = Math.min(p.iw, p.w) + 'px'; box.style.setProperty('--iw', Math.min(p.iw, p.w) + 'px'); }
       if (p.edge) box.classList.toggle('top', p.edge === 'top');
-      if (box._art) box._art.style.transform = 'scale(' + p.w / box._dw + ')'; // 캔버스: 디자인 크기 → 표시 크기
-    }
-
-    // ---- 캔버스 광고: design = JSON { w, h, bg, els: [{ t, x, y, w, h, ... }] } ----
-    // t: text | image | rect | ellipse | button. 위치/크기는 디자인 기준 px, 표시할 때 비율대로 확대/축소
-    var DTYPES = ['text', 'image', 'rect', 'ellipse', 'button'];
-    function parseDesign(ad) {
-      var raw = String(ad.design || '');
-      if (ad._dsrc === raw) return ad._d;
-      var d = null;
-      try { d = JSON.parse(raw); } catch (e) {}
-      if (!d || typeof d !== 'object' || !Array.isArray(d.els)) d = null;
-      else {
-        d.w = Math.round(clamp(d.w, 50, 2000)); d.h = Math.round(clamp(d.h, 20, 2000));
-        d.els = d.els.filter(function (e) { return e && DTYPES.indexOf(e.t) >= 0; }).slice(0, 80);
-      }
-      try {
-        Object.defineProperty(ad, '_d', { value: d, configurable: true, writable: true });
-        Object.defineProperty(ad, '_dsrc', { value: raw, configurable: true, writable: true });
-      } catch (e) {}
-      return d;
-    }
-    var DFONT = {
-      sans: 'Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',
-      serif: '"Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo",Georgia,serif',
-      mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'
-    };
-    function col(v, def) { return isHex(v) ? v : def; }
-    function num(v, a, b, def) { v = Number(v); return v === v && isFinite(v) ? Math.min(b, Math.max(a, v)) : def; }
-    // 요소 하나를 그림. 모든 스타일은 인라인이라 관리자 편집기에서도 똑같이 보임 (사용자 입력 글자는 textContent)
-    function designEl(e, opt) {
-      var n = el('div'), s = n.style, t = e.t;
-      s.position = 'absolute'; s.boxSizing = 'border-box';
-      s.left = num(e.x, -4000, 4000, 0) + 'px'; s.top = num(e.y, -4000, 4000, 0) + 'px';
-      s.width = num(e.w, 1, 4000, 100) + 'px'; s.height = num(e.h, 1, 4000, 40) + 'px';
-      if (num(e.r, -360, 360, 0)) s.transform = 'rotate(' + num(e.r, -360, 360, 0) + 'deg)';
-      if (e.o != null && e.o !== '') s.opacity = num(e.o, 0, 1, 1);
-      var rad = num(e.rad, 0, 2000, t === 'button' ? 8 : 0) + 'px';
-      if (t === 'rect' || t === 'ellipse') {
-        s.background = col(e.fill, '#d4d4d8');
-        s.borderRadius = t === 'ellipse' ? '50%' : rad;
-        if (num(e.bw, 0, 60, 0)) s.border = num(e.bw, 0, 60, 0) + 'px solid ' + col(e.bc, '#1a1a1a');
-      } else if (t === 'image') {
-        s.overflow = 'hidden'; s.borderRadius = rad;
-        var src = safeUrl(e.src);
-        if (src) {
-          var img = el('img');
-          img.alt = ''; img.referrerPolicy = 'no-referrer'; img.decoding = 'async'; img.draggable = false;
-          img.style.cssText = 'display:block;width:100%;height:100%;object-fit:' + (e.fit === 'contain' ? 'contain' : 'cover');
-          img.onerror = function () { if (opt.editor) { img.remove(); s.background = 'repeating-linear-gradient(135deg,#e4e4e7 0 8px,#d4d4d8 8px 16px)'; } else n.remove(); };
-          img.src = src; n.appendChild(img);
-        } else if (opt.editor) s.background = 'repeating-linear-gradient(135deg,#e4e4e7 0 8px,#d4d4d8 8px 16px)';
-      } else { // text, button
-        var al = ['left', 'center', 'right'].indexOf(e.al) < 0 ? (t === 'button' ? 'center' : 'left') : e.al;
-        s.display = 'flex'; s.alignItems = 'center'; s.textAlign = al;
-        s.justifyContent = al === 'left' ? 'flex-start' : al === 'right' ? 'flex-end' : 'center';
-        s.color = col(e.c, t === 'button' ? '#ffffff' : '#1a1a1a');
-        s.fontSize = num(e.fs, 6, 400, t === 'button' ? 18 : 28) + 'px';
-        s.fontWeight = String([400, 500, 600, 700, 800, 900].indexOf(Number(e.fw)) < 0 ? (t === 'button' ? 700 : 400) : e.fw);
-        s.lineHeight = String(num(e.lh, 0.8, 3, 1.25));
-        if (num(e.ls, -20, 80, 0)) s.letterSpacing = num(e.ls, -20, 80, 0) + 'px';
-        if (e.it) s.fontStyle = 'italic';
-        if (DFONT[e.ff]) s.fontFamily = DFONT[e.ff]; // 'site' 는 지정하지 않아 사이트 글꼴을 따라감
-        s.whiteSpace = 'pre-wrap'; s.wordBreak = 'keep-all'; s.overflowWrap = 'anywhere'; s.overflow = 'hidden';
-        if (t === 'button') { s.background = col(e.fill, '#1a1a1a'); s.borderRadius = rad; s.padding = '0 .6em'; }
-        var tx = el('span', '', String(e.text == null ? '' : e.text).slice(0, 500));
-        tx.style.cssText = 'display:block;max-width:100%;outline:0';
-        n.appendChild(tx);
-      }
-      return n;
-    }
-    function renderDesign(d, opt) {
-      opt = opt || {};
-      var art = el('div', 'art'), s = art.style;
-      s.cssText = 'position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;width:' + d.w + 'px;height:' + d.h + 'px;background:' + col(d.bg, '#ffffff');
-      d.els.forEach(function (e) { var n = designEl(e, opt); if (e.id) n.setAttribute('data-id', String(e.id)); art.appendChild(n); });
-      return art;
     }
 
     var FONT = 'Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -195,7 +117,6 @@
       '@media(prefers-reduced-motion:reduce){.box{animation:none!important}}' +
       'a{text-decoration:none;color:inherit}img,video{display:block;width:100%;height:100%;object-fit:cover}.media{display:block;overflow:hidden;background:var(--line)}' +
       '.banner .media,.overlay .media,.video .media{width:100%;height:100%}' +
-      '.box.canvas{border:0}.canvas .media{position:relative;width:100%;height:100%;background:none}' +
       // 미리보기 전용 자리 표시
       '.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;color:#8a8a8a;font-size:12px;background:repeating-linear-gradient(135deg,#f3f3f3 0 10px,#ececec 10px 20px)}.ph svg{width:22px;height:22px}' +
       // 광고 표시 라벨
@@ -338,13 +259,6 @@
         box._fail = fail;
         if (src) { m.src = src; media.appendChild(m); }
         else if (opt.preview) placeholder(media, t === 'video' ? '동영상 주소를 입력하세요' : '이미지 주소를 입력하세요');
-        box.appendChild(media);
-      }
-      if (t === 'canvas') { // 캔버스: 디자인 전체가 하나의 링크
-        var dz = parseDesign(ad);
-        media = anchor(ad, 'media');
-        if (dz) { box._art = renderDesign(dz); box._dw = dz.w; media.appendChild(box._art); }
-        else if (opt.preview) placeholder(media, '캔버스에서 디자인하세요');
         box.appendChild(media);
       }
       if (onReport !== false) ctl.appendChild(iconButton('report', 'flag', '광고 신고', onReport));
@@ -567,7 +481,7 @@
     function eligible(a, hidden, closed) {
       var t = typeOf(a), d = today(), mobile = (document.documentElement.clientWidth || innerWidth) < 768;
       return hidden.indexOf(a.$id) < 0 && !(closed[a.$id] > Date.now()) && matches(a) &&
-        (!needsMedia(t) || safeUrl(a.image)) && (t !== 'canvas' || parseDesign(a)) &&
+        (!needsMedia(t) || safeUrl(a.image)) &&
         (a.device !== 'pc' || !mobile) && (a.device !== 'mobile' || mobile) &&
         (!a.start || a.start <= d) && (!a.end || d <= a.end);
     }
@@ -596,8 +510,7 @@
 
     window.AdSys = {
       cfg: CFG, css: CSS, types: TYPES, makeBox: makeBox, place: place, layout: layout, safeUrl: safeUrl,
-      hostKey: hostKey, entries: entries, siteList: siteList, matches: matches, ratioCache: NR,
-      parsePos: parsePos, posFor: posFor, design: { parse: parseDesign, render: renderDesign, fonts: DFONT },
+      hostKey: hostKey, entries: entries, siteList: siteList, matches: matches, ratioCache: NR, parsePos: parsePos, posFor: posFor,
       fs: { base: BASE, docs: DOCS, toFields: toFields, fromDoc: fromDoc, eq: eq }
     };
     var me = document.currentScript;

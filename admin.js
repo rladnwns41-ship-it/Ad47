@@ -119,9 +119,7 @@
       font: f.font.value, label: f.label.value.trim() || '광고', anim: f.anim.value, active: f.active.checked
     };
     Object.keys(NUM).forEach(function (k) { d[k] = num(k); });
-    if (posTarget && posSaved) { d.x = posSaved.x; d.y = posSaved.y; d.w = posSaved.w; } // 사이트 탭을 편집 중이면 칸에는 그 사이트 값이 들어 있음
-    d.design = d.type === 'canvas' ? f.design.value : '';
-    if (d.type === 'canvas') d.image = '';
+    if (posTarget && posSaved) { d.x = posSaved.x; d.y = posSaved.y; d.w = posSaved.w; } // 사이트 탭을 보는 중이면 칸에는 그 사이트 값이 들어 있음
     d.pos = posJSON(d.sites);
     return d;
   }
@@ -129,7 +127,7 @@
   function fill(ad, dup) {
     editing = ad && !dup ? ad.$id : null;
     form.reset();
-    form.elements.sites.value = ''; form.elements.exclude.value = ''; form.elements.design.value = ''; // hidden 입력은 reset 으로 안 지워짐
+    form.elements.sites.value = ''; form.elements.exclude.value = ''; // hidden 입력은 reset 으로 안 지워짐
     posTarget = ''; posSaved = null; posMap = ad ? A.parsePos(ad) : {};
     if (ad) {
       var src = Object.assign({}, ad, { sites: legacySites(ad) });
@@ -143,7 +141,6 @@
     }
     $('formTitle').textContent = dup ? '새 광고 (복제)' : ad ? '광고 수정' : '새 광고';
     $('dup').hidden = !editing;
-    cv.load(form.elements.design.value);
     drawList(); drawSugg(); preview();
     if (innerWidth < 1100 && ad) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -156,15 +153,12 @@
     document.body.classList.toggle('alloff', !globalOn);
   }
   function drawStats() {
-    var on = ads.filter(function (a) { return a.active; }).length, sites = {};
-    ads.forEach(function (a) { if (a.active) A.siteList(a).forEach(function (s) { sites[s.toLowerCase()] = 1; }); });
+    var on = ads.filter(function (a) { return a.active; }).length;
     $('sAll').textContent = ads.length; $('sOn').textContent = on; $('sOff').textContent = ads.length - on;
-    $('sSites').textContent = Object.keys(sites).length || (on ? '전체' : 0);
-    $('sRep').textContent = reports.length;
   }
 
   // ---- 목록 ----
-  var TYPE_NAME = { banner: '이미지', card: '카드', overlay: '오버레이', bar: '가로 바', strip: '띠 배너', popup: '팝업', full: '전면', text: '텍스트', video: '동영상', canvas: '캔버스' };
+  var TYPE_NAME = { banner: '이미지', card: '카드', overlay: '오버레이', bar: '가로 바', strip: '띠 배너', popup: '팝업', full: '전면', text: '텍스트', video: '동영상' };
   function visible() {
     var q = $('q').value.trim().toLowerCase();
     return ads.filter(function (a) {
@@ -189,12 +183,7 @@
     rows.forEach(function (ad) {
       var li = el('li', '', (ad.$id === editing ? 'sel ' : '') + (ad.active ? '' : 'paused')), th = el('div', '', 'th'), txt = el('div', '', 'li-txt');
       var src = A.safeUrl(ad.image);
-      var dz = ad.type === 'canvas' && A.design.parse(ad);
-      if (dz) { // 캔버스: 디자인을 작게 그려서 보여줌
-        var art = A.design.render(dz), k = Math.min(42 / dz.w, 30 / dz.h);
-        art.style.transform = 'scale(' + k + ')'; art.style.left = (42 - dz.w * k) / 2 + 'px'; art.style.top = (30 - dz.h * k) / 2 + 'px';
-        th.style.position = 'relative'; th.appendChild(art);
-      } else if (ad.type === 'text' || !src) th.textContent = ad.type === 'text' ? 'Aa' : '';
+      if (ad.type === 'text' || !src) th.textContent = ad.type === 'text' ? 'Aa' : '';
       else if (ad.type === 'video') th.textContent = '▶';
       else { var img = el('img'); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = src; img.onerror = function () { img.remove(); }; th.appendChild(img); }
       txt.appendChild(el('b', ad.title || '(제목 없음)'));
@@ -327,8 +316,7 @@
     ['popup', '팝업', '<rect x="2" y="3" width="20" height="18" rx="2" stroke-dasharray="2 2"/><rect x="7" y="7" width="10" height="10" rx="1"/>', '화면 가운데에 배경을 어둡게 하고 띄웁니다. 방문 시 한 번.'],
     ['full', '전면', '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', '화면 전체를 덮습니다. 닫기 대기와 함께 쓰는 걸 권장합니다.'],
     ['text', '텍스트', '<path d="M5 7h14M5 12h10M5 17h7"/>', '이미지 없이 글과 버튼만. 가장 가볍습니다.'],
-    ['video', '동영상', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>', 'mp4 주소를 넣으면 소리 없이 자동 반복 재생합니다.'],
-    ['canvas', '캔버스', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h6M7 11h4"/><rect x="12" y="13" width="6" height="5" rx="1"/>', '글자·이미지·도형·버튼을 캔버스에서 자유롭게 배치해 직접 디자인합니다.']
+    ['video', '동영상', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>', 'mp4 주소를 넣으면 소리 없이 자동 반복 재생합니다.']
   ];
   (function () {
     var box = $('fmts');
@@ -443,10 +431,9 @@
     form.elements.image.placeholder = t === 'video' ? '동영상 주소를 입력하세요 (https://…)' : '이미지 주소를 입력하세요 (https://…)';
     $('fmtHint').textContent = (FMTS.find(function (f) { return f[0] === t; }) || FMTS[0])[3];
   }
-  function preview() { // 입력값을 화면에 반영
+  function preview() { // 입력값을 화면과 미리보기에 반영
     trackPos(); fixPosTarget();
     var d = data();
-    if (d.type === 'canvas' && !form.elements.design.value) { cv.load(AdCanvas.defaults(d.title)); d.design = form.elements.design.value; }
     syncs.forEach(function (f) { f(); });
     toggleFields(d.type);
     var cp = curPos(); $('ox').textContent = cp.x + '%'; $('oy').textContent = cp.y + '%'; $('or').textContent = d.radius + 'px';
@@ -561,9 +548,6 @@
   $('posReset').onclick = function () { if (posTarget) { delete posMap[posTarget]; setPos(posSaved); preview(); } };
   if (window.ResizeObserver) new ResizeObserver(function () { if (!$('app').hidden) drawPos(data()); }).observe($('posStage'));
 
-  // ---- 캔버스 편집기 ----
-  var cv = AdCanvas.create($('cv'), form.elements.design, preview);
-
   // ---- 이벤트 ----
   $('login').onsubmit = async function (e) {
     e.preventDefault(); $('loginMsg').textContent = '';
@@ -591,14 +575,8 @@
   form.onsubmit = guard(async function () {
     var d = data();
     if (!d.title) throw new Error('제목을 입력하세요.');
-    if (d.type === 'canvas') {
-      var dz = A.design.parse({ design: d.design });
-      if (!dz || !dz.els.length) throw new Error('캔버스에 요소를 하나 이상 넣으세요.');
-      if (d.design.length > 60000) throw new Error('캔버스 디자인이 너무 큽니다. 요소 수를 줄여주세요.');
-      if (dz.els.some(function (e) { return e.t === 'image' && !A.safeUrl(e.src); })) throw new Error('캔버스 이미지 주소는 https:// 로 시작해야 합니다.');
-    }
     if (d.pos.length > 6000) throw new Error('사이트별 위치가 너무 많습니다.');
-    if (d.type !== 'text' && d.type !== 'canvas' && !A.safeUrl(d.image)) throw new Error((d.type === 'video' ? '동영상' : '이미지') + ' 주소는 https:// 로 시작해야 합니다.');
+    if (d.type !== 'text' && !A.safeUrl(d.image)) throw new Error((d.type === 'video' ? '동영상' : '이미지') + ' 주소는 https:// 로 시작해야 합니다.');
     if (d.image && !A.safeUrl(d.image)) throw new Error('이미지 주소는 https:// 로 시작해야 합니다.');
     if (!A.safeUrl(d.link)) throw new Error('이동 주소는 https:// 로 시작해야 합니다.');
     if (d.ratio !== 'auto' && !/^\d+(\.\d+)?[:\/]\d+(\.\d+)?$/.test(d.ratio)) throw new Error("비율은 16:9 처럼 입력하거나 '자동'(auto)으로 두세요.");
