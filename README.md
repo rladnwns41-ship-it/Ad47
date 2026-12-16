@@ -20,11 +20,11 @@ Firebase 프로젝트 `ad47-d9377` 의 Firestore + Authentication 을 씁니다.
 ## 사이트에 넣기
 `</body>` 앞에 한 줄 추가:
 
-    <script src="https://광고파일을-올린-주소/ad.js" charset="utf-8" defer></script>
+    <script src="https://ad47.onrender.com/ad.js" charset="utf-8" defer></script>
 
 `charset="utf-8"` 은 EUC-KR 등 UTF-8 이 아닌 사이트에서 광고 문구가 깨지지 않게 해줍니다.
 
-관리자: `https://광고파일을-올린-주소/admin.html`
+관리자: `https://ad47.onrender.com/admin.html`
 
 ## 알아둘 점
 - `ad.js` 의 apiKey 는 공개돼도 되는 값입니다. 보호는 `firestore.rules` 가 합니다.

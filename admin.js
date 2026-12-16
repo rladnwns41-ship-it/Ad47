@@ -624,8 +624,9 @@
   $('tabAds').onclick = function () { tab('ads'); };
   $('tabReports').onclick = guard(async function () { tab('reports'); await refresh(); });
   $('logout').onclick = function () { store(null); location.reload(); };
-  // ---- 사이트에 넣는 코드 (이 관리자 페이지와 같은 곳의 ad.js 주소) ----
-  var snippet = '<script src="' + new URL('ad.js', location.href).href + '" charset="utf-8" defer></' + 'script>';
+  // ---- 사이트에 넣는 코드 ----
+  var AD_URL = 'https://ad47.onrender.com/ad.js';
+  var snippet = '<script src="' + AD_URL + '" charset="utf-8" defer></' + 'script>';
   $('embedCode').textContent = snippet;
   function embedOpen(on) { $('embed').hidden = !on; $('embedBtn').setAttribute('aria-expanded', String(on)); $('embedBtn').classList.toggle('on', on); }
   $('embedBtn').onclick = function () { embedOpen($('embed').hidden); };
