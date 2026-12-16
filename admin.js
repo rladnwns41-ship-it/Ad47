@@ -624,5 +624,18 @@
   $('tabAds').onclick = function () { tab('ads'); };
   $('tabReports').onclick = guard(async function () { tab('reports'); await refresh(); });
   $('logout').onclick = function () { store(null); location.reload(); };
+  // ---- 사이트에 넣는 코드 (이 관리자 페이지와 같은 곳의 ad.js 주소) ----
+  var snippet = '<script src="' + new URL('ad.js', location.href).href + '" charset="utf-8" defer></' + 'script>';
+  $('embedCode').textContent = snippet;
+  function embedOpen(on) { $('embed').hidden = !on; $('embedBtn').setAttribute('aria-expanded', String(on)); $('embedBtn').classList.toggle('on', on); }
+  $('embedBtn').onclick = function () { embedOpen($('embed').hidden); };
+  addEventListener('pointerdown', function (e) { if (!$('embed').hidden && !$('embed').contains(e.target) && e.target !== $('embedBtn')) embedOpen(false); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('embed').hidden) embedOpen(false); });
+  $('embedCopy').onclick = function () {
+    var b = $('embedCopy');
+    function ok() { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500); }
+    function fallback() { var r = document.createRange(); r.selectNodeContents($('embedCode')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); ok(); } catch (x) {} }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(snippet).then(ok, fallback); else fallback();
+  };
   if (auth) refresh().then(show).catch(function () {});
 })();

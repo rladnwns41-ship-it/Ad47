@@ -24,6 +24,12 @@
     <b class="name">광고 관리</b>
     <nav class="seg"><button id="tabAds" class="tab on">광고</button><button id="tabReports" class="tab">신고 <b id="count" class="badge">0</b></button></nav>
     <div class="topr">
+      <button type="button" id="embedBtn" class="ghost sm" aria-expanded="false" aria-controls="embed">사이트에 넣기</button>
+      <div id="embed" class="embed" hidden>
+        <b>사이트에 넣는 코드</b>
+        <p class="hint">광고를 띄울 사이트의 <code>&lt;/body&gt;</code> 바로 위에 이 한 줄을 붙여넣으면 됩니다. 어느 사이트에 나올지는 광고마다 '노출 사이트'에서 정합니다.</p>
+        <div class="codebox"><code id="embedCode"></code><button type="button" id="embedCopy" class="primary sm">복사</button></div>
+      </div>
       <label class="switch master"><input id="master" type="checkbox"><span></span><em id="masterTxt">전체 광고</em></label>
       <button id="logout" class="ghost sm">로그아웃</button>
     </div>
