@@ -1,241 +1,153 @@
-:root{
-  color-scheme:dark;
-  --bg:#0e0e10;--panel:#17171a;--field:#111113;--ink:#ededef;--ink2:#a1a1aa;--ink3:#6b6b74;
-  --line:#26262b;--line2:#34343b;--soft:#202024;--hover:#4a4a52;
-  --accent:#2f6fed;--accent-ink:#fff;--accent-hover:#2558c4;--sel:#232328;
-  --warn-bg:#2a2210;--warn-line:#5c4813;--warn-ink:#f5c451;--danger-line:#5a2323;
-  --danger:#f87171;--danger-soft:#2a1717;--ok:#22c55e;
-  --focus:0 0 0 3px rgba(255,255,255,.12);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{font-family:Pretendard,"Pretendard Variable",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
-h1{font-size:20px;font-weight:700}
-h2{font-size:14px;font-weight:700}
-h3{font-size:12px;font-weight:600;color:var(--ink2)}
-small{font-size:11.5px;color:var(--ink3);font-weight:400}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src https: data:; media-src https:; connect-src https:; frame-src https:; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex">
+<title>광고 관리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<!-- intro-logo:start -->
+<style>
+#intro-logo{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fff;pointer-events:none;opacity:1;animation:introLogoOverlay 2.8s ease-in-out forwards}
+#intro-logo svg{width:clamp(56px,10vw,120px);height:auto;display:block;opacity:0;animation:introLogoMark 2.8s ease-in-out forwards}
+@keyframes introLogoMark{0%{opacity:0}30%{opacity:1}100%{opacity:1}}
+@keyframes introLogoOverlay{0%{opacity:1;visibility:visible}70%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
+</style>
+<div id="intro-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="855 392 226 251" fill="#000"><path d="M855 392H916V406L903 419V643H855Z"/><path d="M937.5 392H998.5V406L985.5 419V643H937.5Z"/><path d="M1020 392H1081V406L1068 419V643H1020Z"/></svg></div>
+<!-- intro-logo:end -->
 
-/* 기본 입력 요소 */
-label,.lab{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:500;color:var(--ink2);min-width:0}
-label small,.lab small{margin-left:4px}
-input,select{font:inherit;font-size:13.5px;font-weight:400;color:var(--ink);height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:var(--field);width:100%;min-width:0;transition:border-color .12s,box-shadow .12s}
-input::placeholder{color:#5a5a62}
-input:hover{border-color:var(--hover)}
-input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 40px var(--field) inset;caret-color:var(--ink)}
-input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7);cursor:pointer}
-input:focus{outline:0;border-color:var(--ink);box-shadow:var(--focus)}
-input[type=date]{padding-right:6px}
-input[type=search]{-webkit-appearance:none}
-fieldset{border:0;min-width:0}
+<form id="login" class="login-wrap"><div class="login">
+  <h1>광고 관리</h1>
+  <p class="sub">관리자 계정으로 로그인하세요.</p>
+  <label>이메일<input id="email" type="email" required autocomplete="username" placeholder="you@example.com"></label>
+  <label>비밀번호<input id="pw" type="password" required autocomplete="current-password"></label>
+  <button class="primary big">로그인</button>
+  <p id="loginMsg" class="err"></p>
+</div></form>
 
-button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;height:34px;padding:0 12px;border:1px solid var(--line2);background:var(--field);color:var(--ink);border-radius:6px;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
-button:hover{background:var(--soft)}
-button:focus-visible{outline:0;box-shadow:var(--focus)}
-.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
-.danger{color:var(--danger);border-color:var(--danger-line)}
-.danger:hover{background:var(--danger-soft);border-color:var(--danger)}
-.ghost{border-color:transparent;background:transparent;color:var(--ink2)}
-.ghost:hover{background:var(--soft);color:var(--ink)}
-.big{height:42px;font-size:14px;width:100%}
-.sm{height:28px;padding:0 10px;font-size:12px}
-.err{color:var(--danger);font-size:13px}
-.err:empty{display:none}
-.hint{font-size:12px;color:var(--ink3);font-weight:400}
+<div id="app" hidden>
+  <header class="top">
+    <b class="name">광고 관리</b>
+    <nav class="seg"><button id="tabAds" class="tab on">광고</button><button id="tabReports" class="tab">신고 <b id="count" class="badge">0</b></button></nav>
+    <div class="topr">
+      <button type="button" id="embedBtn" class="ghost sm" aria-expanded="false" aria-controls="embed">사이트에 넣기</button>
+      <div id="embed" class="embed" hidden>
+        <b>사이트에 넣는 코드</b>
+        <p class="hint">광고를 띄울 사이트의 <code>&lt;/body&gt;</code> 바로 위에 이 한 줄을 붙여넣으면 됩니다. 어느 사이트에 나올지는 광고마다 '노출 사이트'에서 정합니다.</p>
+        <div class="codebox"><code id="embedCode"></code><button type="button" id="embedCopy" class="primary sm">복사</button></div>
+      </div>
+      <label class="switch master"><input id="master" type="checkbox"><span></span><em id="masterTxt">전체 광고</em></label>
+      <button id="logout" class="ghost sm">로그아웃</button>
+    </div>
+  </header>
+  <main>
+  <p id="msg" class="err"></p>
+  <p id="off" class="notice" hidden>전체 광고가 꺼져 있습니다. 개별 광고 설정과 관계없이 어떤 사이트에도 광고가 나오지 않습니다.</p>
 
-/* 로그인 */
-.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
-.login{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px 24px;display:flex;flex-direction:column;gap:14px}
-.login .sub{color:var(--ink2);margin-top:-8px}
+  <section id="ads" class="grid">
+    <aside class="panel listp">
+      <div class="phead"><h2>광고</h2><button type="button" id="newAd" class="primary sm">+ 새 광고</button></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="제목, 사이트로 검색" autocomplete="off">
+        <div class="seg full" id="filt"><button type="button" data-f="all" class="tab on">전체 <i id="sAll">0</i></button><button type="button" data-f="on" class="tab">게시 <i id="sOn">0</i></button><button type="button" data-f="off" class="tab">중지 <i id="sOff">0</i></button></div>
+      </div>
+      <ul id="list"></ul>
+      <div class="bulk"><button type="button" id="allOn" class="ghost sm">보이는 광고 모두 게시</button><button type="button" id="allOff" class="ghost sm">모두 중지</button></div>
+    </aside>
 
-/* 상단 바 */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:54px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
-.top .name{font-size:15px}
-.topr{margin-left:auto;display:flex;align-items:center;gap:8px}
-.seg{display:inline-flex;gap:2px;padding:2px;background:var(--soft);border:1px solid var(--line);border-radius:7px}
-.seg .tab{height:28px;border:0;background:transparent;color:var(--ink2);border-radius:5px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:500}
-.seg .tab:hover{color:var(--ink)}
-.seg .tab.on{background:var(--line2);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
-.seg.full{display:flex}.seg.full .tab{flex:1;height:26px;font-size:12px}
-.badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;flex:none}
-.badge[data-zero]{background:var(--line);color:var(--ink2)}
+    <form id="form" class="editor" novalidate>
+      <div class="panel main">
+        <div class="phead"><h2 id="formTitle">새 광고</h2><label class="switch"><input name="active" type="checkbox" checked><span></span>게시</label></div>
 
-main{max-width:1600px;margin:0 auto;padding:16px 20px 40px}
-main>.err,.notice{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px}
-main>.err{background:var(--danger-soft);border:1px solid var(--danger-line)}
-.notice{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink)}
+        <div class="sec"><h3>형식</h3>
+          <div class="lab"><span>광고 형식</span><select name="type" id="typeSelect"></select></div>
+          <p class="hint" id="fmtHint"></p>
+        </div>
 
-/* 레이아웃 */
-.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
-.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 16px;border-bottom:1px solid var(--line)}
-.phead .seg .tab{height:24px;font-size:12px;padding:0 10px}
+        <div class="sec"><h3>내용</h3>
+          <label>제목<input name="title" required maxlength="100" placeholder="예: 겨울 신상 최대 40% 할인"></label>
+          <label data-show="card overlay bar popup text"><span>설명</span><input name="desc" maxlength="150" placeholder="한 줄 설명"></label>
+          <div class="two"><label>버튼 문구<input name="cta" maxlength="20" placeholder="자세히 보기"></label><div class="lab"><span>테마</span><select name="theme"><option value="light">밝게</option><option value="dark">어둡게</option></select></div></div>
+          <div class="lab" data-hide="text"><span id="imgLabel">이미지</span>
+            <div class="imgbox" id="imgbox"><img id="imgPrev" alt="" referrerpolicy="no-referrer" hidden><video id="vidPrev" muted loop autoplay playsinline hidden></video><input name="image" type="url" maxlength="1000" placeholder="이미지 주소를 입력하세요 (https://…)"><small id="imgErr" hidden>불러올 수 없는 주소입니다</small></div>
+          </div>
+          <label>클릭 시 이동 주소<input name="link" type="url" required maxlength="1000" placeholder="https://…"></label>
+        </div>
 
-/* 광고 목록 */
-.listp{position:sticky;top:70px;max-height:calc(100vh - 86px);display:flex;flex-direction:column}
-#list{flex:1}
-.tools{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
-.tools input{height:32px}
-.bulk{display:flex;gap:4px;padding:6px 8px;border-top:1px solid var(--line)}.bulk button{flex:1;font-weight:500;font-size:11.5px;color:var(--ink3)}
-#filt i{font-style:normal;font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
-#filt .on i{color:var(--ink2)}
-#list{list-style:none;overflow:auto;padding:4px}
-#list li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;cursor:pointer}
-#list li:hover{background:var(--soft)}
-#list li.sel{background:var(--sel);box-shadow:inset 2px 0 0 var(--accent)}
-#list li.paused .th,#list li.paused .li-txt{opacity:.5}
-#list li.empty{cursor:default;color:var(--ink3);justify-content:center;padding:24px 8px}
-#list li.empty:hover{background:none}
-.th{width:42px;height:30px;border-radius:4px;background:var(--soft);border:1px solid var(--line);flex:none;overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ink3)}
-.th img{width:100%;height:100%;object-fit:cover;display:block}
-.li-txt{flex:1;min-width:0;display:flex;flex-direction:column}
-.li-txt b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.li-txt span{font-size:11.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.li-del{width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--ink3);display:grid;place-items:center;border-radius:4px;flex:none;opacity:0}
-#list li:hover .li-del,.li-del:focus-visible{opacity:1}
-.li-del:hover{background:var(--danger-soft);color:var(--danger)}
-.li-del svg{width:14px;height:14px}
+        <div class="sec"><h3>노출 사이트</h3>
+          <div class="lab"><span>표시할 사이트 <small>비워두면 이 스크립트를 넣은 모든 사이트</small></span><input type="hidden" name="sites"><div class="chips" data-for="sites" data-ph="example.com, example.com/blog, *.example.com"></div></div>
+          <div class="sugg" id="sugg"></div>
+          <div class="lab"><span>제외할 사이트</span><input type="hidden" name="exclude"><div class="chips" data-for="exclude" data-ph="제외할 도메인이나 경로"></div></div>
+          <div class="three">
+            <div class="lab"><span>기기</span><select name="device"><option value="all">모든 기기</option><option value="pc">PC만</option><option value="mobile">모바일만</option></select></div>
+            <label>시작일<input name="start" type="date"></label>
+            <label>종료일<input name="end" type="date"></label>
+          </div>
+        </div>
 
-/* 편집 폼: 왼쪽 입력 한 줄, 오른쪽 미리보기 */
-.editor{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
-.editor .main{display:flex;flex-direction:column}
-.editor .side{position:sticky;top:70px}
-.editor .main .sec{padding:18px 20px;gap:12px}
-.editor .main .sec:last-of-type{border-bottom:0}
+        <details class="sec more" id="design">
+          <summary><h3>디자인</h3><small>모서리, 그림자, 색상, 글꼴, 라벨</small></summary>
+          <div class="inner">
+            <label class="range">모서리 둥글기 <output id="or"></output><input name="radius" type="range" min="0" max="32" value="8"></label>
+            <div class="three">
+              <div class="lab"><span>그림자</span><select name="shadow"><option value="none">없음</option><option value="soft" selected>약하게</option><option value="strong">강하게</option></select></div>
+              <div class="lab"><span>글꼴</span><select name="font"><option value="site">사이트 글꼴</option><option value="system">기본 글꼴</option></select></div>
+              <div class="lab"><span>등장 효과</span><select name="anim"><option value="none">없음</option><option value="fade" selected>페이드</option><option value="slide">슬라이드</option></select></div>
+            </div>
+            <div class="three">
+              <div class="lab"><span>배경색</span><div class="color"><input type="color" data-for="bg" value="#ffffff"><input name="bg" maxlength="7" placeholder="기본"></div></div>
+              <div class="lab"><span>글자색</span><div class="color"><input type="color" data-for="fg" value="#1a1a1a"><input name="fg" maxlength="7" placeholder="기본"></div></div>
+              <div class="lab"><span>버튼색</span><div class="color"><input type="color" data-for="btn" value="#1a1a1a"><input name="btn" maxlength="7" placeholder="기본"></div></div>
+            </div>
+            <div class="two">
+              <div class="lab"><span>광고 표시 문구</span><input name="label" value="광고" maxlength="12"></div>
+              <label class="switch inl"><input name="border" type="checkbox" checked><span></span>테두리</label>
+            </div>
+          </div>
+        </details>
 
-/* 이미지 칸 (주소 입력 + 그 자리 확인) */
-.imgbox{position:relative;height:150px;border:1px dashed var(--line2);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px;background:repeating-linear-gradient(135deg,#141416 0 10px,#18181b 10px 20px)}
-.imgbox img,.imgbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0b0c}
-.imgbox input{position:relative;z-index:1;width:100%;max-width:440px;text-align:center}
-.imgbox.has{border-style:solid;align-items:flex-end;padding:8px}
-.imgbox.has input{max-width:none;text-align:left;height:30px;font-size:12px;background:rgba(17,17,19,.9)}
-.imgbox small{position:absolute;bottom:6px;left:0;right:0;text-align:center;color:var(--danger)}
-.sec{padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
-.side .sec:last-child{border-bottom:0}
-h3{text-transform:none;letter-spacing:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
-.savebar{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
-.savebar button{height:34px;width:96px;padding:0;font-size:13px}
-.savebar button:focus-visible{box-shadow:none;outline:2px solid var(--hover);outline-offset:2px}
+        <details class="sec more" id="behave">
+          <summary><h3>동작</h3><small>표시 지연, 닫기 대기, 다시 보이는 시간</small></summary>
+          <div class="inner">
+            <div class="three">
+              <label>표시 지연 (초)<input name="delay" type="number" min="0" max="60" value="0"></label>
+              <label>닫기 대기 (초)<input name="closeDelay" type="number" min="0" max="30" value="0"></label>
+              <label>닫은 뒤 숨김 (시간)<input name="hideHours" type="number" min="0" max="720" value="0"></label>
+            </div>
+            <p class="hint">닫기 대기: 이 시간이 지나야 닫기 버튼이 눌립니다. 닫은 뒤 숨김: 방문자가 닫으면 그 시간 동안 다시 안 보입니다 (0 = 새로고침하면 다시 보임).</p>
+          </div>
+        </details>
 
-details.more{gap:0}
-details.more summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:8px;user-select:none}
-details.more summary::-webkit-details-marker{display:none}
-details.more summary::before{content:"";width:6px;height:6px;border:solid var(--ink3);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-right:2px;transition:transform .15s;align-self:center}
-details.more[open] summary::before{transform:rotate(45deg)}
-details.more .inner{display:flex;flex-direction:column;gap:10px;padding-top:12px}
+        <div class="savebar"><button type="button" id="dup" hidden>복제</button><button class="primary">저장</button></div>
+      </div>
 
-.natrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
-.range{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.range output{font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink)}
-input[type=range]{width:100%;height:18px;padding:0;border:0;background:transparent;appearance:none;-webkit-appearance:none;box-shadow:none}
-input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line2);border-radius:3px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:var(--field);border:1.5px solid var(--ink)}
-input[type=range]::-moz-range-track{height:3px;background:var(--line2);border-radius:3px}
-input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--field);border:1.5px solid var(--ink)}
-
-/* 사이트 칩 */
-.chips{display:flex;flex-wrap:wrap;gap:4px;min-height:36px;padding:4px;border:1px solid var(--line2);border-radius:6px;background:var(--field);cursor:text}
-.chips:focus-within{border-color:var(--ink);box-shadow:var(--focus)}
-.chips input{flex:1;min-width:120px;height:26px;border:0;padding:0 6px;box-shadow:none!important}
-.chip{display:inline-flex;align-items:center;gap:2px;height:26px;padding:0 2px 0 8px;border-radius:4px;background:var(--soft);border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--ink);max-width:100%}
-.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip button{width:20px;height:20px;padding:0;border:0;background:transparent;color:var(--ink3);font-size:15px;line-height:1;border-radius:3px}
-.chip button:hover{color:var(--danger);background:var(--line2)}
-.sugg{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:-4px}
-.sugg:empty{display:none}
-.sugg small{margin-right:2px}
-.sg{height:22px;padding:0 7px;font-size:11.5px;font-weight:500;color:var(--ink2);border-color:var(--line);border-style:dashed}
-
-/* 색상 */
-.color{display:flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:6px;background:var(--field);height:36px;padding-left:4px}
-.color:focus-within{border-color:var(--ink);box-shadow:var(--focus)}
-.color{position:relative}
-.color input[type=color]{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:4px;flex:none;cursor:pointer;background:none}
-.color:not(.set) input[type=color]{opacity:0}
-.color:not(.set)::before{content:"";position:absolute;left:5px;top:50%;width:24px;height:24px;margin-top:-12px;border:1px dashed var(--line2);border-radius:4px;pointer-events:none;background:linear-gradient(135deg,transparent 46%,var(--line2) 46% 54%,transparent 54%)}
-.color input[type=color]::-webkit-color-swatch-wrapper{padding:0}.color input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
-.color input:not([type=color]){border:0;height:34px;box-shadow:none!important;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
-
-/* 스위치 */
-.switch{flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:500;user-select:none;position:relative}
-.switch input{position:absolute;opacity:0;width:0;height:0}
-.switch span{position:relative;width:30px;height:18px;border-radius:9px;background:#3f3f46;transition:background .15s;flex:none}
-.switch span::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
-.switch input:checked+span{background:var(--ok)}
-.switch input:checked+span::after{transform:translateX(12px)}
-.switch input:focus-visible+span{box-shadow:var(--focus)}
-.switch.inl{height:36px}
-.switch.mini{flex:none}
-.switch.master{padding:0 10px;height:32px;border:1px solid var(--line);border-radius:6px}
-.switch.master em{font-style:normal;font-weight:600}
-body.alloff .switch.master{border-color:var(--warn-line);background:var(--warn-bg)}
-
-/* 신고 검토 */
-#reports{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-#reports>.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
-#reports>.card:not(.report){grid-column:1/-1;align-items:center;padding:48px;color:var(--ink3)}
-.report .thumb{width:100%;max-height:160px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
-.report p{overflow-wrap:anywhere;white-space:pre-wrap;font-size:13.5px}
-.report p:first-of-type{background:var(--soft);padding:10px 12px;border-radius:6px}
-.meta{font-size:12px!important;color:var(--ink3)}
-.actions{display:flex;gap:6px;margin-top:auto}
-.actions button{flex:1}
-
-/* 반응형 */
-@media(max-width:1440px){
-  .editor{grid-template-columns:minmax(0,1fr)}
-  .editor .side{position:static}
-}
-@media(max-width:1000px){
-  .grid{grid-template-columns:minmax(0,1fr)}
-  .listp{position:static;max-height:none}
-  .tools{flex-direction:row;flex-wrap:wrap}.tools input{flex:1 1 220px}.tools .seg{flex:0 0 auto}
-  #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px;max-height:300px}
-}
-@media(max-width:880px){
-  main{padding:12px 10px 32px}
-  .top{padding:0 10px;gap:8px}
-  .top .name{display:none}
-  .switch.master em{font-size:12px}
-  .editor .main .sec{padding:14px}
-  .three{grid-template-columns:1fr 1fr}
-}
-
-/* 커스텀 드롭다운 */
-:root{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236b6b74' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");--check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ededef' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
-.dd{position:relative;min-width:0}
-.dd-btn{display:flex;align-items:center;width:100%;height:36px;padding:0 28px 0 10px;font-size:13.5px;font-weight:400;text-align:left;border:1px solid var(--line2);border-radius:6px;background:var(--field) var(--chev) no-repeat right 10px center;color:var(--ink)}
-.dd-btn:hover{border-color:var(--hover);background-color:var(--field)}
-.dd-btn:focus-visible,.dd.open .dd-btn{outline:0;border-color:var(--ink);box-shadow:var(--focus)}
-.dd-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dd.combo input{padding-right:34px}
-.dd-chev{position:absolute;right:3px;top:3px;width:30px;height:30px;padding:0;border:0;border-radius:4px;background:transparent var(--chev) no-repeat center}
-.dd-chev:hover,.dd.open .dd-chev{background-color:var(--soft)}
-.dd-menu{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);min-width:160px;max-height:260px;overflow:auto;list-style:none;padding:4px;background:var(--panel);border:1px solid var(--line2);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
-.dd-opt{display:flex;align-items:center;gap:8px;min-height:32px;padding:5px 8px;border-radius:5px;cursor:pointer;font-size:13px;color:var(--ink)}
-.dd-opt>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dd-opt small{flex:none}
-.dd-opt.act{background:var(--soft)}
-.dd-opt[aria-selected=true]{font-weight:600}
-.dd-opt[aria-selected=true]::after{content:"";flex:none;width:14px;height:14px;background:var(--check) no-repeat center}
-
-/* 미리보기 · 사이트별 위치 */
-.postabs{flex-wrap:wrap}
-.postabs .tab{flex:0 1 auto!important;height:26px;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.postabs .tab.has::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
-.posstage{position:relative;height:240px;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#0b0b0c}
-.posfoot{display:flex;align-items:center;gap:8px;min-height:28px}
-.posfoot small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* 사이트에 넣는 코드 */
-.topr{position:relative}
-#embedBtn.on{background:var(--soft);color:var(--ink)}
-.embed{position:absolute;right:0;top:calc(100% + 10px);z-index:40;width:min(520px,calc(100vw - 20px));display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
-.embed b{font-size:13.5px}
-.embed .hint code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--ink2)}
-.codebox{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--line2);border-radius:6px;background:var(--field)}
-.codebox code{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--ink);overflow-x:auto;white-space:nowrap;user-select:all;padding:4px 0}
-.codebox button{flex:none;width:64px}
+      <aside class="panel side">
+        <div class="phead"><h2>미리보기 · 위치</h2><div class="seg" id="posDev"><button type="button" class="tab on" data-d="pc">PC</button><button type="button" class="tab" data-d="mobile">모바일</button></div></div>
+        <div class="sec">
+          <div class="seg full postabs" id="posTabs"></div>
+          <div class="posstage" id="posStage"></div>
+          <div class="posfoot"><small id="posHint"></small><button type="button" id="posReset" class="sm" hidden>기본 위치로</button></div>
+        </div>
+        <div class="sec">
+          <div class="two">
+            <div class="lab" data-hide="full bar text"><span>비율</span><input name="ratio" value="auto" maxlength="20"></div>
+            <label data-hide="full"><span>너비 (px)</span><input name="w" type="number" min="80" max="1200" value="320"></label>
+          </div>
+          <div class="natrow" data-hide="full bar text"><small id="nat">비율 '자동'은 이미지 원본 비율에 맞춥니다.</small><button type="button" id="useNat" class="sm" hidden>원본 비율 고정</button></div>
+          <label class="range" data-hide="full popup strip">가로 위치 <output id="ox"></output><input name="x" type="range" min="0" max="100" value="100"></label>
+          <label class="range" data-hide="full popup">세로 위치 <output id="oy"></output><input name="y" type="range" min="0" max="100" value="100"></label>
+        </div>
+      </aside>
+    </form>
+  </section>
+  <section id="reports" hidden></section>
+  </main>
+</div>
+<script src="ad.js" data-manual></script>
+<script src="admin.js"></script>
+</body>
+</html>
