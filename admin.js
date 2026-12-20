@@ -308,24 +308,23 @@
 
   // ---- 형식 선택 ----
   var FMTS = [
-    ['banner', '이미지', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/>', '이미지 한 장. 원하는 위치에 떠 있습니다.'],
-    ['card', '카드', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 13h16M8 17h8"/>', '이미지 아래에 제목, 설명, 버튼.'],
-    ['overlay', '오버레이', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18M7 17h6"/>', '이미지 위에 글자와 버튼을 겹칩니다.'],
-    ['bar', '가로 바', '<rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 12h.01M10 12h6"/>', '작은 썸네일 + 한 줄 글. 화면을 적게 가립니다.'],
-    ['strip', '띠 배너', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 16h18"/>', '화면 맨 위나 맨 아래에 가로로 꽉 차게 붙습니다.'],
-    ['popup', '팝업', '<rect x="2" y="3" width="20" height="18" rx="2" stroke-dasharray="2 2"/><rect x="7" y="7" width="10" height="10" rx="1"/>', '화면 가운데에 배경을 어둡게 하고 띄웁니다. 방문 시 한 번.'],
-    ['full', '전면', '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', '화면 전체를 덮습니다. 닫기 대기와 함께 쓰는 걸 권장합니다.'],
-    ['text', '텍스트', '<path d="M5 7h14M5 12h10M5 17h7"/>', '이미지 없이 글과 버튼만. 가장 가볍습니다.'],
-    ['video', '동영상', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>', 'mp4 주소를 넣으면 소리 없이 자동 반복 재생합니다.']
+    ['banner', '이미지', '이미지 한 장. 원하는 위치에 떠 있습니다.'],
+    ['card', '카드', '이미지 아래에 제목, 설명, 버튼.'],
+    ['overlay', '오버레이', '이미지 위에 글자와 버튼을 겹칩니다.'],
+    ['bar', '가로 바', '작은 썸네일 + 한 줄 글. 화면을 적게 가립니다.'],
+    ['strip', '띠 배너', '화면 맨 위나 맨 아래에 가로로 꽉 차게 붙습니다.'],
+    ['popup', '팝업', '화면 가운데에 배경을 어둡게 하고 띄웁니다. 방문 시 한 번.'],
+    ['full', '전면', '화면 전체를 덮습니다. 닫기 대기와 함께 쓰는 걸 권장합니다.'],
+    ['text', '텍스트', '이미지 없이 글과 버튼만. 가장 가볍습니다.'],
+    ['video', '동영상', 'mp4 주소를 넣으면 소리 없이 자동 반복 재생합니다.']
   ];
   (function () {
-    var box = $('fmts');
+    var select = $('typeSelect');
     FMTS.forEach(function (f, i) {
-      var lab = el('label', '', 'fmt'), r = el('input');
-      r.type = 'radio'; r.name = 'type'; r.value = f[0]; if (!i) { r.checked = true; r.defaultChecked = true; }
-      lab.appendChild(r);
-      lab.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + f[2] + '</svg>');
-      lab.appendChild(el('span', f[1])); box.appendChild(lab);
+      var option = el('option', f[1]);
+      option.value = f[0];
+      if (!i) option.defaultSelected = true;
+      select.appendChild(option);
     });
   })();
 
